@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Any-Listen Plus — Phase 0 视觉原型</title>
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --sidebar-w: 228px;
+      --titlebar-h: 52px;
+      --playbar-h: 72px;
+      --radius-win: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --desktop: #c5cdd6;
+      --desktop-spot: rgba(255, 255, 255, 0.45);
+      --win-shadow: 0 22px 60px rgba(30, 40, 55, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+      --sidebar: rgba(236, 236, 238, 0.78);
+      --sidebar-line: rgba(0, 0, 0, 0.08);
+      --main: #f5f5f7;
+      --main-solid: #ffffff;
+      --header: rgba(245, 245, 247, 0.78);
+      --text: #1d1d1f;
+      --text-2: #6e6e73;
+      --text-3: #8e8e93;
+      --fill: rgba(0, 0, 0, 0.05);
+      --fill-2: rgba(0, 0, 0, 0.08);
+      --select: rgba(0, 0, 0, 0.08);
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.12);
+      --playbar: rgba(255, 255, 255, 0.78);
+      --playbar-line: rgba(255, 255, 255, 0.7);
+      --playbar-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      --card: #ffffff;
+      --card-hover: #f2f2f4;
+      --chip: rgba(0, 0, 0, 0.06);
+      --seek: rgba(0, 0, 0, 0.22);
+    }
+
+    html[data-theme="dark"] {
+      --desktop: #1a1c1f;
+      --desktop-spot: rgba(255, 255, 255, 0.04);
+      --win-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+      --sidebar: rgba(38, 38, 40, 0.78);
+      --sidebar-line: rgba(255, 255, 255, 0.08);
+      --main: #1c1c1e;
+      --main-solid: #2c2c2e;
+      --header: rgba(28, 28, 30, 0.78);
+      --text: #f5f5f7;
+      --text-2: #98989d;
+      --text-3: #636366;
+      --fill: rgba(255, 255, 255, 0.06);
+      --fill-2: rgba(255, 255, 255, 0.1);
+      --select: rgba(255, 255, 255, 0.12);
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #ff375f;
+      --accent-soft: rgba(255, 55, 95, 0.18);
+      --playbar: rgba(44, 44, 46, 0.82);
+      --playbar-line: rgba(255, 255, 255, 0.12);
+      --playbar-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+      --card: #2c2c2e;
+      --card-hover: #3a3a3c;
+      --chip: rgba(255, 255, 255, 0.08);
+      --seek: rgba(255, 255, 255, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 12% 8%, var(--desktop-spot), transparent 55%),
+        var(--desktop);
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .stage {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px 20px;
+      gap: 10px;
+    }
+
+    .caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 4px;
+      opacity: 0.78;
+    }
+    .caption strong { color: var(--text); font-weight: 600; }
+    .caption-actions { display: flex; gap: 8px; }
+    .ghost {
+      border: 0;
+      background: var(--fill);
+      color: var(--text);
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .ghost:hover { background: var(--fill-2); }
+    .ghost[aria-pressed="true"] { background: var(--text); color: var(--main); }
+
+    .window {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      border-radius: var(--radius-win);
+      overflow: hidden;
+      box-shadow: var(--win-shadow);
+      background: var(--main);
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--sidebar);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-right: 0.5px solid var(--sidebar-line);
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px 14px;
+    }
+
+    .traffic {
+      height: var(--titlebar-h);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+
+    .search {
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--fill);
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      width: 100%;
+      text-align: left;
+    }
+    .search:hover { background: var(--fill-2); }
+    .search svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .search kbd {
+      margin-left: auto;
+      font: 11px/1 var(--font);
+      color: var(--text-3);
+    }
+
+    .side-scroll { overflow: auto; flex: 1; }
+    .side-scroll::-webkit-scrollbar { width: 0; }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      padding: 12px 8px 4px;
+    }
+
+    .nav {
+      width: 100%;
+      height: 30px;
+      border: 0;
+      background: transparent;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: var(--text);
+      text-align: left;
+    }
+    .nav svg { width: 15px; height: 15px; color: var(--text-2); flex-shrink: 0; }
+    .nav:hover { background: var(--fill); }
+    .nav.active { background: var(--select); font-weight: 600; }
+    .nav.active svg { color: var(--text); }
+    .nav .count { margin-left: auto; color: var(--text-3); font-size: 11px; font-weight: 400; }
+    .nav.quiet { color: var(--text-2); }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--main);
+    }
+
+    .toolbar {
+      height: var(--titlebar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 0 12px;
+      border-bottom: 0.5px solid var(--line);
+      background: var(--header);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      flex-shrink: 0;
+      z-index: 5;
+    }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: var(--fill); color: var(--text); }
+    .icon-btn svg { width: 16px; height: 16px; }
+    .toolbar-title {
+      margin-left: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .toolbar-title.show { opacity: 1; transform: none; }
+
+    .scroller {
+      flex: 1;
+      overflow: auto;
+      padding: 8px 28px 108px;
+    }
+    .scroller::-webkit-scrollbar { width: 9px; }
+    .scroller::-webkit-scrollbar-thumb {
+      background: var(--fill-2);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .large-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 10px 0 22px;
+    }
+
+    .section { margin-bottom: 28px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .text-link {
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .picks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pick {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 64px;
+      padding: 6px 10px 6px 6px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--fill);
+      text-align: left;
+      width: 100%;
+    }
+    .pick:hover { background: var(--card-hover); }
+    .pick-cover, .shelf-cover, .hero-cover, .now-cover {
+      background: var(--sleeve, #444);
+      color: rgba(255,255,255,0.92);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+    .pick-cover {
+      width: 52px;
+      height: 52px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .pick-meta { min-width: 0; flex: 1; }
+    .pick-name, .shelf-title, .now-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pick-sub, .shelf-sub, .now-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pick-play {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--fill-2);
+      color: var(--text);
+      opacity: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pick:hover .pick-play { opacity: 1; }
+
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .shelf-item {
+      min-width: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+    }
+    .shelf-cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+    .shelf-item:hover .shelf-cover { transform: translateY(-2px); }
+    .shelf-cover { transition: transform 180ms var(--ease); }
+    .shelf-play {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.92);
+      color: #1d1d1f;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shelf-item:hover .shelf-play { opacity: 1; }
+
+    .hero {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      margin-bottom: 22px;
+    }
+    .hero-cover {
+      width: 148px;
+      height: 148px;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.16);
+    }
+    .hero-kicker { font-size: 12px; color: var(--text-2); font-weight: 600; }
+    .hero h1 { font-size: 28px; letter-spacing: -0.03em; margin: 4px 0 6px; }
+    .hero p { font-size: 13px; color: var(--text-2); }
+    .primary {
+      margin-top: 14px;
+      height: 30px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .table-head, .track {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 64px 56px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+    }
+    .table-head {
+      height: 28px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 0.5px solid var(--line);
+    }
+    .track {
+      width: 100%;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .track:hover { background: var(--fill); }
+    .track.playing { background: var(--accent-soft); }
+    .track.playing .t-title { color: var(--accent); font-weight: 600; }
+    .t-idx, .t-artist, .t-album, .t-time { color: var(--text-2); font-size: 12px; }
+    .t-time { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-flex;
+      height: 16px;
+      align-items: center;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--chip);
+      color: var(--text-2);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .legacy {
+      max-width: 560px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .legacy strong { display: block; color: var(--text); margin-bottom: 6px; }
+
+    .playbar-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 8;
+    }
+    .playbar {
+      height: var(--playbar-h);
+      border-radius: 16px;
+      background: var(--playbar);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--playbar-shadow);
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(280px, 1.4fr) minmax(160px, 0.9fr);
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    .now { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .now-cover {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .now-meta { min-width: 0; }
+    .center { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .play-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seek {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .seek span:last-child { text-align: right; }
+    .bar {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--seek);
+      position: relative;
+      cursor: pointer;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    .right-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .vol { width: 78px; accent-color: var(--text-2); }
+    .liked { color: var(--accent); }
+    .liked svg { fill: currentColor; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 88px;
+      z-index: 12;
+    }
+    .overlay.open { display: flex; }
+    .palette {
+      width: min(520px, calc(100% - 48px));
+      border-radius: 12px;
+      background: var(--playbar);
+      backdrop-filter: blur(30px);
+      box-shadow: var(--playbar-shadow);
+      overflow: hidden;
+    }
+    .palette input {
+      width: 100%;
+      height: 46px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      padding: 0 16px;
+      font-size: 15px;
+      border-bottom: 0.5px solid var(--line);
+    }
+    .hit {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .hit:hover, .hit.active { background: var(--accent); color: #fff; }
+    .hit small { color: var(--text-2); }
+    .hit:hover small, .hit.active small { color: rgba(255,255,255,0.8); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .picks { grid-template-columns: 1fr; }
+      .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .playbar { grid-template-columns: 1fr 1.2fr; }
+      .right-tools { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="caption">
+      <div><strong>Phase 0</strong> · 布局、浅深色、首页与播放条。毛玻璃和红绿灯以 Electron 实机为准。</div>
+      <div class="caption-actions">
+        <button class="ghost" id="extToggle" aria-pressed="true">在线推荐</button>
+        <button class="ghost" id="themeToggle">深色</button>
+      </div>
+    </div>
+
+    <div class="window">
+      <aside class="sidebar">
+        <div class="traffic" title="红绿灯安全区">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        </div>
+        <button class="search" id="searchBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          搜索
+          <kbd>⌘K</kbd>
+        </button>
+        <div class="side-scroll">
+          <div class="group-label">精选</div>
+          <button class="nav active" data-view="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+            现在就听
+          </button>
+
+          <div class="group-label">资料库</div>
+          <button class="nav" data-view="local">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg>
+            本地音乐 <span class="count">1284</span>
+          </button>
+          <button class="nav" data-view="webdav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.5A3.8 3.8 0 0 0 7 18z"/></svg>
+            WebDAV 曲库 <span class="count">NAS</span>
+          </button>
+          <button class="nav" data-view="recent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+            最近播放
+          </button>
+          <button class="nav" data-view="liked">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+            我喜欢的 <span class="count">168</span>
+          </button>
+
+          <div class="group-label">在线与系统</div>
+          <button class="nav quiet" data-view="legacy" data-title="在线资源">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/></svg>
+            在线资源
+          </button>
+          <button class="nav quiet" data-view="legacy" data-title="扩展管理">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8h3V5H8zm5 0h3V5h-3zM8 13h3v-3H8zm5 8v-3h-3v3zm0-8h3v-3h-3zM8 21v-3H5v3zm11-8h-3v3h3zM5 13h3v-3H5z"/></svg>
+            扩展管理
+          </button>
+          <button class="nav quiet" data-view="legacy" data-title="设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.9 6.3l1.4 1.4M17.7 16.3l1.4 1.4M3 12h2M19 12h2M4.9 17.7l1.4-1.4M17.7 7.7l1.4-1.4"/></svg>
+            设置
+          </button>
+
+          <div class="group-label">我的歌单</div>
+          <button class="nav quiet" data-view="local" data-title="深夜写代码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg>
+            深夜写代码
+          </button>
+          <button class="nav quiet" data-view="local" data-title="古典与室内乐">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg>
+            古典与室内乐
+          </button>
+          <button class="nav quiet" data-view="local" data-title="车载精选">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg>
+            车载精选
+          </button>
+        </div>
+      </aside>
+
+      <section class="main">
+        <header class="toolbar">
+          <div class="toolbar-left">
+            <button class="icon-btn" id="backBtn" title="后退">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <button class="icon-btn" title="前进">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="toolbar-title" id="compactTitle">现在就听</div>
+          </div>
+          <div class="toolbar-right">
+            <button class="icon-btn" id="lyricBtn" title="桌面歌词">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 12h3M13 12h3M8 15h8"/></svg>
+            </button>
+            <button class="icon-btn" id="settingsBtn" title="设置">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M17.8 6.2l1.4-1.4M6.2 17.8 4.8 19.2"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="scroller" id="scroller">
+          <div id="view-home">
+            <h1 class="large-title">现在就听</h1>
+
+            <section class="section">
+              <div class="section-head">
+                <h2>继续收听</h2>
+                <button class="text-link" data-jump="recent">最近播放</button>
+              </div>
+              <div class="picks" id="picks"></div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h2>最近添加</h2>
+                <button class="text-link" data-jump="local">本地音乐</button>
+              </div>
+              <div class="shelf" id="recentShelf"></div>
+            </section>
+
+            <section class="section" id="onlineSection">
+              <div class="section-head">
+                <h2>在线推荐</h2>
+                <button class="text-link" data-jump="legacy" data-title="在线资源">浏览</button>
+              </div>
+              <div class="shelf" id="onlineShelf"></div>
+            </section>
+          </div>
+
+          <div id="view-list" class="hidden">
+            <div class="hero">
+              <div class="hero-cover" id="heroCover">本地音乐</div>
+              <div>
+                <div class="hero-kicker">资料库</div>
+                <h1 id="listTitle">本地音乐</h1>
+                <p>示例曲目 · FLAC / ALAC / WebDAV</p>
+                <button class="primary" id="playAllBtn">播放</button>
+              </div>
+            </div>
+            <div class="table-head">
+              <span>#</span><span>歌曲</span><span>艺人</span><span>专辑</span><span>音质</span><span style="text-align:right">时长</span>
+            </div>
+            <div id="trackList"></div>
+          </div>
+
+          <div id="view-legacy" class="hidden">
+            <h1 class="large-title" id="legacyTitle">设置</h1>
+            <div class="legacy">
+              <strong>过渡期保留官方页面</strong>
+              设置、扩展、在线资源和搜索先挂在新外壳里，保证日常功能不断。这些页面的换肤放到后续阶段。
+            </div>
+          </div>
+        </div>
+
+        <div class="playbar-wrap">
+          <div class="playbar">
+            <div class="now">
+              <div class="now-cover" id="nowCover"></div>
+              <div class="now-meta">
+                <div class="now-title" id="nowTitle">晴天</div>
+                <div class="now-sub" id="nowArtist">周杰伦</div>
+              </div>
+              <button class="icon-btn" id="likeBtn" title="喜欢">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+              </button>
+            </div>
+            <div class="center">
+              <div class="controls">
+                <button class="icon-btn" id="prevBtn" title="上一首">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </button>
+                <button class="play-btn" id="playBtn" title="播放">
+                  <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 6.5v11l9-5.5z"/></svg>
+                </button>
+                <button class="icon-btn" id="nextBtn" title="下一首">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+                </button>
+              </div>
+              <div class="seek">
+                <span id="curTime">0:00</span>
+                <div class="bar" id="seekBar"><i id="seekFill"></i></div>
+                <span id="totTime">4:29</span>
+              </div>
+            </div>
+            <div class="right-tools">
+              <span class="badge" id="qualityBadge">FLAC</span>
+              <button class="icon-btn" title="播放队列">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></svg>
+              </button>
+              <input class="vol" type="range" min="0" max="100" value="68" title="音量" />
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div class="palette">
+            <input id="searchInput" placeholder="搜索本地曲库、歌单或页面" />
+            <div id="searchHits"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const sleeves = {
+      night: "linear-gradient(160deg, #1f2937, #0f172a 55%, #334155)",
+      ye: "linear-gradient(160deg, #7f1d1d, #9f1239 50%, #431407)",
+      ram: "linear-gradient(160deg, #78350f, #1c1917 60%, #44403c)",
+      piano: "linear-gradient(160deg, #1e3a5f, #0f172a)",
+      city: "linear-gradient(160deg, #9f1239, #7c2d12)",
+      nas: "linear-gradient(160deg, #134e4a, #042f2e)",
+      liked: "linear-gradient(160deg, #9f1239, #4c0519)",
+      drive: "linear-gradient(160deg, #1e293b, #334155)",
+      chart: "linear-gradient(160deg, #3f3f46, #18181b)",
+      jazz: "linear-gradient(160deg, #44403c, #1c1917)",
+    };
+
+    const picks = [
+      { title: "深夜写代码", sub: "歌单 · 上次听到第 12 首", sleeve: sleeves.night, view: "local" },
+      { title: "NAS 无损珍藏", sub: "WebDAV · 312 首", sleeve: sleeves.nas, view: "webdav" },
+      { title: "我喜欢的音乐", sub: "168 首", sleeve: sleeves.liked, view: "liked" },
+      { title: "车载精选", sub: "歌单 · 64 首", sleeve: sleeves.drive, view: "local" },
+      { title: "坂本龙一钢琴集", sub: "最近收听", sleeve: sleeves.piano, view: "local" },
+      { title: "叶惠美", sub: "周杰伦 · 继续播放", sleeve: sleeves.ye, view: "local" },
+    ];
+
+    const recentAlbums = [
+      { title: "12", artist: "坂本龙一", sleeve: sleeves.piano },
+      { title: "叶惠美", artist: "周杰伦", sleeve: sleeves.ye },
+      { title: "Random Access Memories", artist: "Daft Punk", sleeve: sleeves.ram },
+      { title: "夜的钢琴曲", artist: "石进", sleeve: sleeves.night },
+      { title: "Variety", artist: "竹内玛莉亚", sleeve: sleeves.city },
+    ];
+
+    const onlineAlbums = [
+      { title: "华语热歌", artist: "每日更新", sleeve: sleeves.chart },
+      { title: "Hi-Res 飙升", artist: "在线扩展", sleeve: sleeves.nas },
+      { title: "专注与氛围", artist: "推荐", sleeve: sleeves.piano },
+      { title: "爵士晚间", artist: "推荐", sleeve: sleeves.jazz },
+      { title: "独立精选", artist: "推荐", sleeve: sleeves.drive },
+    ];
+
+    const tracks = [
+      { title: "晴天", artist: "周杰伦", album: "叶惠美", quality: "FLAC", time: "4:29", sleeve: sleeves.ye },
+      { title: "Merry Christmas Mr. Lawrence", artist: "坂本龙一", album: "1996", quality: "Hi-Res", time: "4:42", sleeve: sleeves.piano },
+      { title: "Instant Crush", artist: "Daft Punk", album: "Random Access Memories", quality: "FLAC", time: "5:37", sleeve: sleeves.ram },
+      { title: "夜的钢琴曲五", artist: "石进", album: "夜的钢琴曲", quality: "ALAC", time: "3:51", sleeve: sleeves.night },
+      { title: "Plastic Love", artist: "竹内玛莉亚", album: "Variety", quality: "FLAC", time: "4:53", sleeve: sleeves.city },
+      { title: "以父之名", artist: "周杰伦", album: "叶惠美", quality: "FLAC", time: "5:42", sleeve: sleeves.ye },
+    ];
+
+    const state = {
+      view: "home",
+      title: "现在就听",
+      index: 0,
+      playing: false,
+      liked: false,
+      progress: 0,
+      showOnline: true,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applySleeve(el, sleeve, label) {
+      el.style.setProperty("--sleeve", sleeve);
+      el.style.background = sleeve;
+      if (label && el.id !== "nowCover") el.textContent = label;
+      if (el.id === "nowCover") el.textContent = "";
+    }
+
+    function renderHome() {
+      $("picks").innerHTML = picks.map((item, i) => `
+        <button class="pick" data-view="${item.view}" data-title="${item.title}">
+          <span class="pick-cover" style="background:${item.sleeve}"></span>
+          <span class="pick-meta">
+            <span class="pick-name">${item.title}</span>
+            <span class="pick-sub">${item.sub}</span>
+          </span>
+          <span class="pick-play" data-play="${i % tracks.length}">▶</span>
+        </button>
+      `).join("");
+
+      const shelf = (items) => items.map((item, i) => `
+        <button class="shelf-item" data-view="local" data-title="${item.title}">
+          <span class="shelf-cover" style="background:${item.sleeve}">
+            <span class="shelf-play" data-play="${i % tracks.length}">▶</span>
+          </span>
+          <span class="shelf-title">${item.title}</span>
+          <span class="shelf-sub">${item.artist}</span>
+        </button>
+      `).join("");
+
+      $("recentShelf").innerHTML = shelf(recentAlbums);
+      $("onlineShelf").innerHTML = shelf(onlineAlbums);
+    }
+
+    function renderTracks() {
+      $("trackList").innerHTML = tracks.map((t, i) => `
+        <button class="track ${i === state.index && state.playing ? "playing" : ""}" data-play="${i}">
+          <span class="t-idx">${i === state.index && state.playing ? "▶" : i + 1}</span>
+          <span class="t-title">${t.title}</span>
+          <span class="t-artist">${t.artist}</span>
+          <span class="t-album">${t.album}</span>
+          <span><span class="badge">${t.quality}</span></span>
+          <span class="t-time">${t.time}</span>
+        </button>
+      `).join("");
+    }
+
+    function setNav(view, title) {
+      document.querySelectorAll(".nav").forEach((btn) => {
+        const sameView = btn.dataset.view === view;
+        const sameTitle = !btn.dataset.title || btn.dataset.title === title;
+        btn.classList.toggle("active", sameView && sameTitle && (view !== "legacy" || btn.dataset.title === title));
+      });
+      if (view === "home") {
+        document.querySelector('.nav[data-view="home"]').classList.add("active");
+      }
+    }
+
+    function showView(view, title) {
+      state.view = view;
+      $("view-home").classList.toggle("hidden", view !== "home");
+      $("view-list").classList.toggle("hidden", view === "home" || view === "legacy");
+      $("view-legacy").classList.toggle("hidden", view !== "legacy");
+
+      const titles = { home: "现在就听", local: "本地音乐", webdav: "WebDAV 曲库", recent: "最近播放", liked: "我喜欢的" };
+      state.title = title || titles[view] || "设置";
+      $("compactTitle").textContent = state.title;
+      $("legacyTitle").textContent = state.title;
+      $("listTitle").textContent = state.title;
+      applySleeve($("heroCover"), view === "webdav" ? sleeves.nas : view === "liked" ? sleeves.liked : sleeves.night, state.title);
+
+      document.querySelectorAll(".nav").forEach((btn) => btn.classList.remove("active"));
+      const match = [...document.querySelectorAll(".nav")].find((btn) => btn.dataset.view === view && (!title || !btn.dataset.title || btn.dataset.title === title));
+      (match || document.querySelector(`.nav[data-view="${view}"]`))?.classList.add("active");
+
+      if (view !== "home" && view !== "legacy") renderTracks();
+      $("scroller").scrollTop = 0;
+      syncCompactTitle();
+    }
+
+    function syncPlaybar() {
+      const t = tracks[state.index];
+      $("nowTitle").textContent = t.title;
+      $("nowArtist").textContent = t.artist;
+      $("totTime").textContent = t.time;
+      $("qualityBadge").textContent = t.quality;
+      applySleeve($("nowCover"), t.sleeve, t.album);
+      $("playIcon").innerHTML = state.playing
+        ? '<path d="M7 6h3.2v12H7zm6.8 0H17v12h-3.2z"/>'
+        : '<path d="M8 6.5v11l9-5.5z"/>';
+      $("likeBtn").classList.toggle("liked", state.liked);
+      if ($("view-list") && !$("view-list").classList.contains("hidden")) renderTracks();
+    }
+
+    function playIndex(i) {
+      state.index = i;
+      state.playing = true;
+      state.progress = 0;
+      $("curTime").textContent = "0:00";
+      $("seekFill").style.width = "0%";
+      syncPlaybar();
+    }
+
+    function syncCompactTitle() {
+      const y = $("scroller").scrollTop;
+      $("compactTitle").classList.toggle("show", y > 28 || state.view !== "home");
+    }
+
+    function openSearch() {
+      $("overlay").classList.add("open");
+      $("searchInput").value = "";
+      renderHits("");
+      setTimeout(() => $("searchInput").focus(), 20);
+    }
+    function closeSearch() { $("overlay").classList.remove("open"); }
+    function renderHits(q) {
+      const term = q.trim().toLowerCase();
+      const hits = tracks.filter((t) => !term || t.title.toLowerCase().includes(term) || t.artist.toLowerCase().includes(term));
+      $("searchHits").innerHTML = hits.map((t) => {
+        const i = tracks.indexOf(t);
+        return `<button class="hit" data-play="${i}"><span>${t.title}</span><small>${t.artist}</small></button>`;
+      }).join("") || `<div class="hit"><span>没有匹配结果</span><small>可稍后跳到官方搜索页</small></div>`;
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      $("themeToggle").textContent = theme === "dark" ? "浅色" : "深色";
+    }
+
+    renderHome();
+    applySleeve($("nowCover"), tracks[0].sleeve, tracks[0].album);
+    applySleeve($("heroCover"), sleeves.night, "本地音乐");
+    setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    $("compactTitle").classList.add("show");
+    showView("home");
+    $("compactTitle").classList.remove("show");
+
+    document.querySelector(".sidebar").addEventListener("click", (e) => {
+      const nav = e.target.closest(".nav");
+      if (!nav) return;
+      showView(nav.dataset.view, nav.dataset.title);
+    });
+
+    $("scroller").addEventListener("click", (e) => {
+      const play = e.target.closest("[data-play]");
+      if (play) {
+        e.preventDefault();
+        e.stopPropagation();
+        playIndex(Number(play.dataset.play));
+        closeSearch();
+        return;
+      }
+      const jump = e.target.closest("[data-jump]");
+      if (jump) {
+        showView(jump.dataset.jump, jump.dataset.title);
+        return;
+      }
+      const card = e.target.closest("[data-view]");
+      if (card) showView(card.dataset.view, card.dataset.title);
+    });
+
+    $("overlay").addEventListener("click", (e) => {
+      if (e.target === $("overlay")) closeSearch();
+      const play = e.target.closest("[data-play]");
+      if (play) {
+        playIndex(Number(play.dataset.play));
+        closeSearch();
+      }
+    });
+
+    $("scroller").addEventListener("scroll", syncCompactTitle);
+    $("backBtn").addEventListener("click", () => showView("home"));
+    $("playAllBtn").addEventListener("click", () => playIndex(0));
+    $("playBtn").addEventListener("click", () => { state.playing = !state.playing; syncPlaybar(); });
+    $("prevBtn").addEventListener("click", () => playIndex((state.index - 1 + tracks.length) % tracks.length));
+    $("nextBtn").addEventListener("click", () => playIndex((state.index + 1) % tracks.length));
+    $("likeBtn").addEventListener("click", () => { state.liked = !state.liked; syncPlaybar(); });
+    $("searchBtn").addEventListener("click", openSearch);
+    $("settingsBtn").addEventListener("click", () => showView("legacy", "设置"));
+    $("searchInput").addEventListener("input", (e) => renderHits(e.target.value));
+    $("themeToggle").addEventListener("click", () => {
+      setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+    $("extToggle").addEventListener("click", () => {
+      state.showOnline = !state.showOnline;
+      $("onlineSection").classList.toggle("hidden", !state.showOnline);
+      $("extToggle").setAttribute("aria-pressed", String(state.showOnline));
+    });
+    $("seekBar").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      $("seekFill").style.width = `${pct * 100}%`;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+      if (e.key === "Escape") closeSearch();
+      if (e.code === "Space" && document.activeElement !== $("searchInput")) {
+        e.preventDefault();
+        state.playing = !state.playing;
+        syncPlaybar();
+      }
+    });
+  </script>
+</body>
+</html>
