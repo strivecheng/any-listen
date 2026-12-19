@@ -20,7 +20,8 @@ const runMainThread = async () => {
 
   const noop = () => {}
 
-  taskTools.addTask('view-main', async () => runBuildWorkerStatus('view-main', noop))
+  const mainViewTask = process.env.UI_TARGET === 'custom' ? 'view-custom' : 'view-main'
+  taskTools.addTask(mainViewTask, async () => runBuildWorkerStatus(mainViewTask, noop))
   taskTools.addTask('view-lyric', async () => runBuildWorkerStatus('view-lyric', noop))
   taskTools.addTask('extension-preload', async () => runBuildWorkerStatus('desktop', noop))
   taskTools.addTask('desktop', async () => runBuildWorkerStatus('extension-preload', noop))

@@ -6,7 +6,7 @@ import Spinnies from 'spinnies'
 import type { UserConfig } from 'vite'
 
 export type BuildSuatus = 'success' | 'error' | 'updated'
-export type TaskName = 'desktop' | 'web-server' | 'web-preload' | 'view-main' | 'view-lyric' | 'extension-preload'
+export type TaskName = 'desktop' | 'web-server' | 'web-preload' | 'view-main' | 'view-custom' | 'view-lyric' | 'extension-preload'
 export type Target = 'desktop' | 'web' | 'mobile'
 
 /**

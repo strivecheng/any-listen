@@ -10,6 +10,7 @@
     "ckdep": "pnpm -F @shared/deps-update check",
     "cldep": "rm -rf node_modules && pnpm -r exec rm -rf node_modules",
     "dev": "pnpm dev:desktop",
+    "dev:custom": "UI_TARGET=custom pnpm dev:desktop",
     "dev:desktop": "pnpm -F @shared/scripts dev:desktop",
     "dev:web": "pnpm -F @shared/scripts dev:web",
     "pi": "pnpm -F @shared/scripts postinstall",

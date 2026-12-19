@@ -31,6 +31,8 @@ export const runDesktop = (onLog: (data: Buffer, color: 'red' | 'blue') => void)
   const electronProcess = spawn(electron as unknown as string, args, {
     env: {
       NODE_OPTIONS: '--enable-source-maps',
+      UI_TARGET: process.env.UI_TARGET ?? 'main',
+      CUSTOM_WIN_MODE: process.env.CUSTOM_WIN_MODE ?? '',
     },
   })
 
@@ -151,6 +153,7 @@ export const buildConfig = (mode: string): UserConfig => {
       __USER_API_PATH__: `"${path.join(projectPath, 'src/modules/userApi').replace(/\\/g, '\\\\')}"`,
       __GIT_COMMIT__: `"${gitInfo.commit_id}"`,
       __GIT_COMMIT_DATE__: `"${gitInfo.commit_date}"`,
+      __UI_TARGET__: JSON.stringify(process.env.UI_TARGET ?? 'main'),
       // __QRC_DECODE_NODE_PATH__: `"${(isProd ? '../../build/Release' : path.join(rootPath, 'build/Release')).replace(/\\/g, '\\\\')}"`,
     },
     // cacheDir: path.join(rootPath, 'node_modules/.vite/main'),

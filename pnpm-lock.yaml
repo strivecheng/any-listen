@@ -478,6 +478,9 @@ importers:
       '@any-listen/types':
         specifier: workspace:@shared/types@*
         version: link:../types
+      '@any-listen/view-custom':
+        specifier: workspace:view-custom@*
+        version: link:../../view-custom
       '@any-listen/view-lyric':
         specifier: workspace:view-lyric@*
         version: link:../../view-lyric
@@ -542,6 +545,103 @@ importers:
       '@any-listen/types':
         specifier: workspace:@shared/types@*
         version: link:../types
+
+  packages/view-custom:
+    dependencies:
+      '@any-listen/common':
+        specifier: workspace:@shared/common@*
+        version: link:../shared/common
+      '@any-listen/i18n':
+        specifier: workspace:@shared/i18n@*
+        version: link:../shared/i18n
+      '@any-listen/web':
+        specifier: workspace:@shared/web@*
+        version: link:../shared/web
+      dompurify:
+        specifier: ^3.5.1
+        version: 3.5.1
+      hast-util-to-html:
+        specifier: ^9.0.7
+        version: 9.0.7
+      marked:
+        specifier: ^18.4.1
+        version: 18.4.1
+      message2call:
+        specifier: ^2.0.3
+        version: 2.0.3
+      refractor:
+        specifier: ^5.0.0
+        version: 5.0.0
+      regexparam:
+        specifier: ^3.0.0
+        version: 3.0.0
+      sortablejs:
+        specifier: ^1.15.7
+        version: 1.15.7
+    devDependencies:
+      '@any-listen/eslint':
+        specifier: workspace:@shared/eslint@*
+        version: link:../shared/eslint
+      '@any-listen/types':
+        specifier: workspace:@shared/types@*
+        version: link:../shared/types
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.3
+        version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(tsx@4.23.15))
+      '@swc/html':
+        specifier: 1.16.2
+        version: 1.16.2
+      '@types/postcss-pxtorem':
+        specifier: ^6.1.0
+        version: 6.1.0
+      '@types/sortablejs':
+        specifier: ^1.15.9
+        version: 1.15.9
+      eslint-plugin-svelte:
+        specifier: ^3.24.1
+        version: 3.24.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      less:
+        specifier: ^4.9.1
+        version: 4.9.1(supports-color@7.2.0)
+      postcss:
+        specifier: ^8.5.35
+        version: 8.5.35
+      postcss-pxtorem:
+        specifier: ^6.1.0
+        version: 6.1.0(postcss@8.5.35)
+      stylelint:
+        specifier: ^18.2.0
+        version: 18.2.0
+      stylelint-config-html:
+        specifier: ^2.0.0
+        version: 2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0)
+      stylelint-config-recess-order:
+        specifier: ^7.10.2
+        version: 7.10.2(stylelint-order@9.0.0(stylelint@18.2.0))(stylelint@18.2.0)
+      stylelint-config-standard-less:
+        specifier: ^5.0.1
+        version: 5.0.1(postcss@8.5.35)(stylelint@18.2.0)
+      stylelint-order:
+        specifier: ^9.0.0
+        version: 9.0.0(stylelint@18.2.0)
+      svelte:
+        specifier: ^5.60.2
+        version: 5.60.2(@typescript-eslint/types@8.75.0)
+      svelte-check:
+        specifier: ^4.8.0
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
+      svelte-eslint-parser:
+        specifier: ^1.13.0
+        version: 1.13.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      svelte-preprocess:
+        specifier: 6.0.6
+        version: 6.0.6(less@4.9.1(supports-color@7.2.0))(postcss-load-config@3.1.4(postcss@8.5.35))(postcss@8.5.35)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(tsx@4.23.15)
+      vite-plugin-svg-icons:
+        specifier: ^2.0.1
+        version: 2.0.1(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(tsx@4.23.15))
 
   packages/view-lyric:
     dependencies:

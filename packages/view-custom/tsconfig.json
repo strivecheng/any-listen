@@ -1,0 +1,29 @@
+{
+  "extends": "@any-listen/eslint/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "verbatimModuleSyntax": true,
+    "allowJs": true,
+    "checkJs": true,
+    "isolatedModules": true,
+    "rootDir": "../",
+    "outDir": "../../dist",
+    "paths": {
+      "@custom/*": ["./src/*"],
+      "@/*": ["./src/*", "../view-main/src/*"]
+    },
+    "types": ["@any-listen/types"]
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.ts",
+    "src/**/*.js",
+    "src/**/*.svelte",
+    "../view-main/src/**/*.d.ts"
+  ],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

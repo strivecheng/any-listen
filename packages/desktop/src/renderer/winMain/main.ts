@@ -1,8 +1,9 @@
+import fs from 'node:fs'
 import path from 'node:path'
 
 import { DEV_SERVER_PORTS } from '@any-listen/common/constants'
 import { getPlatform, getOSVersion } from '@any-listen/nodejs/index'
-import { BrowserWindow, Notification, dialog, session } from 'electron'
+import { BrowserWindow, Notification, app, dialog, session } from 'electron'
 
 import { appState } from '@/app'
 import { collectMusic, uncollectMusic } from '@/modules/player'
@@ -16,6 +17,62 @@ import { winMainState } from './state'
 import { createTaskBarButtons, getWindowSizeInfo } from './utils'
 
 let browserWindow: Electron.BrowserWindow | null = null
+
+interface CustomWindowBounds {
+  x?: number
+  y?: number
+  width: number
+  height: number
+  isMaximized?: boolean
+}
+
+const isCustomUI = () => (process.env.UI_TARGET || __UI_TARGET__) === 'custom'
+
+const getCustomBoundsFile = () => path.join(app.getPath('userData'), 'custom-window-bounds.json')
+
+const loadCustomWindowBounds = (): CustomWindowBounds => {
+  try {
+    const raw = fs.readFileSync(getCustomBoundsFile(), 'utf-8')
+    const parsed = JSON.parse(raw) as Partial<CustomWindowBounds>
+    if (typeof parsed.width === 'number' && typeof parsed.height === 'number') {
+      return {
+        x: typeof parsed.x === 'number' ? parsed.x : undefined,
+        y: typeof parsed.y === 'number' ? parsed.y : undefined,
+        width: Math.max(960, parsed.width),
+        height: Math.max(640, parsed.height),
+        isMaximized: Boolean(parsed.isMaximized),
+      }
+    }
+  } catch {
+    // ignore missing or malformed bounds file
+  }
+  return { width: 1280, height: 820 }
+}
+
+let saveBoundsTimer: ReturnType<typeof setTimeout> | null = null
+const saveCustomWindowBounds = (immediate = false) => {
+  if (!browserWindow || !isCustomUI() || winMainState.isFullScreen) return
+  const write = () => {
+    if (!browserWindow || browserWindow.isDestroyed()) return
+    try {
+      const isMaximized = browserWindow.isMaximized()
+      const bounds = isMaximized ? browserWindow.getNormalBounds() : browserWindow.getBounds()
+      const payload: CustomWindowBounds = {
+        x: bounds.x,
+        y: bounds.y,
+        width: Math.max(960, bounds.width),
+        height: Math.max(640, bounds.height),
+        isMaximized,
+      }
+      fs.writeFileSync(getCustomBoundsFile(), JSON.stringify(payload, null, 2), 'utf-8')
+    } catch {
+      // ignore write errors
+    }
+  }
+  if (saveBoundsTimer) clearTimeout(saveBoundsTimer)
+  if (immediate) write()
+  else saveBoundsTimer = setTimeout(write, 300)
+}
 
 const winEvent = () => {
   if (!browserWindow) return
@@ -54,13 +111,19 @@ const winEvent = () => {
     winMainState.isFullScreen = false
     winMainEvent.fullscreen(false)
 
-    // macOS needs here to set resizable to false after exiting full screen
-    if (import.meta.env.VITE_IS_MAC) {
+    // 官方模式在 macOS 退出全屏后重新锁定缩放；定制模式保持可自由缩放
+    if (import.meta.env.VITE_IS_MAC && !isCustomUI()) {
       if (browserWindow?.resizable) {
         browserWindow.setResizable(false)
       }
     }
   })
+
+  if (isCustomUI()) {
+    browserWindow.on('resize', () => saveCustomWindowBounds(false))
+    browserWindow.on('move', () => saveCustomWindowBounds(false))
+    browserWindow.on('close', () => saveCustomWindowBounds(true))
+  }
 
   let showed = false
   const handlerReadyToShow = () => {
@@ -98,6 +161,8 @@ const winEvent = () => {
 
 export const createWindow = () => {
   closeWindow()
+  const customMode = isCustomUI()
+  const savedBounds = customMode ? loadCustomWindowBounds() : null
   const windowSizeInfo = getWindowSizeInfo(appState.appSetting['common.windowSizeId'])
 
   const theme = themeState
@@ -115,17 +180,17 @@ export const createWindow = () => {
    * Initial window options
    */
   const options: Electron.BrowserWindowConstructorOptions = {
-    height: windowSizeInfo.height,
+    height: savedBounds ? savedBounds.height : windowSizeInfo.height,
     useContentSize: true,
-    width: windowSizeInfo.width,
+    width: savedBounds ? savedBounds.width : windowSizeInfo.width,
+    ...(savedBounds?.x !== undefined && savedBounds?.y !== undefined ? { x: savedBounds.x, y: savedBounds.y } : {}),
+    ...(customMode ? { minWidth: 960, minHeight: 640 } : {}),
     frame: false,
     transparent: !appState.envParams.cmdParams.dt,
     hasShadow: appState.envParams.cmdParams.dt,
-    // enableRemoteModule: false,
-    // icon: join(appState.__static, isWin ? 'icons/256x256.ico' : 'icons/512x512.png'),
     roundedCorners: appState.envParams.cmdParams.dt,
-    resizable: false,
-    maximizable: false,
+    resizable: customMode,
+    maximizable: customMode,
     fullscreenable: true,
     show: false,
     webPreferences: {
@@ -143,10 +208,36 @@ export const createWindow = () => {
   }
   if (import.meta.env.VITE_IS_MAC) {
     options.frame = true
-    options.titleBarStyle = 'hidden'
-    options.trafficLightPosition = { x: 12, y: 8 }
+    if (customMode) {
+      const winMode = process.env.CUSTOM_WIN_MODE || 'vibrancy-opaque'
+      if (winMode === 'legacy') {
+        options.titleBarStyle = 'hidden'
+        options.trafficLightPosition = { x: 12, y: 8 }
+      } else if (winMode === 'vibrancy-transparent') {
+        options.titleBarStyle = 'hiddenInset'
+        options.trafficLightPosition = { x: 16, y: 18 }
+        options.transparent = true
+        options.hasShadow = true
+        options.roundedCorners = true
+        options.vibrancy = 'sidebar'
+        options.visualEffectState = 'followWindow'
+      } else {
+        // 默认组合（vibrancy-opaque）：transparent: false + 透明底色 + sidebar 真毛玻璃
+        options.titleBarStyle = 'hiddenInset'
+        options.trafficLightPosition = { x: 16, y: 18 }
+        options.transparent = false
+        options.backgroundColor = '#00000000'
+        options.hasShadow = true
+        options.roundedCorners = true
+        options.vibrancy = 'sidebar'
+        options.visualEffectState = 'followWindow'
+      }
+    } else {
+      options.titleBarStyle = 'hidden'
+      options.trafficLightPosition = { x: 12, y: 8 }
+    }
   }
-  if (appState.envParams.cmdParams.dt) options.backgroundColor = theme.colors['--color-primary-light-1000']
+  if (appState.envParams.cmdParams.dt && !customMode) options.backgroundColor = theme.colors['--color-primary-light-1000']
   if (appState.appSetting['common.startInFullscreen']) {
     options.fullscreen = true
     winMainState.isFullScreen = true
@@ -157,10 +248,14 @@ export const createWindow = () => {
     winMainState.isFullScreen = false
   }
   browserWindow = new BrowserWindow(options)
+  if (customMode && savedBounds?.isMaximized) {
+    browserWindow.once('ready-to-show', () => browserWindow?.maximize())
+  }
 
+  const viewName = customMode ? 'view-custom' : 'view-main'
   const winURL = import.meta.env.DEV
-    ? `http://localhost:${DEV_SERVER_PORTS['view-main']}`
-    : `file://${path.join(encodePath(__dirname), '../view-main/index.html')}`
+    ? `http://localhost:${DEV_SERVER_PORTS[viewName]}`
+    : `file://${path.join(encodePath(__dirname), `../${viewName}/index.html`)}`
   if (import.meta.env.DEV) {
     void browserWindow.loadURL(
       `${winURL}?os=${getPlatform()}&osver=${encodeURIComponent(getOSVersion())}&dt=${appState.envParams.cmdParams.dt}`

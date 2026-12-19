@@ -22,6 +22,13 @@ const getViewMainConfig = async (target: Target) => {
   if (target !== 'desktop' && target !== 'web') throw new Error(`Invalid target for view-main: ${target}`)
   return buildConfig(target, DEV_SERVER_PORTS['view-main'], target == 'web' ? getWebViewMainIpc() : '')
 }
+const getViewCustomConfig = async (target: Target) => {
+  const { buildConfig } = (await import('@any-listen/view-custom')) as {
+    buildConfig: (target: ViewMainTarget, port: number, path: string) => UserConfig
+  }
+  if (target !== 'desktop') throw new Error(`Invalid target for view-custom: ${target}`)
+  return buildConfig(target, DEV_SERVER_PORTS['view-custom'], '')
+}
 const getViewLyricConfig = async (target: Target) => {
   const { buildConfig } = (await import('@any-listen/view-lyric')) as {
     buildConfig: (target: ViewMainTarget, port: number, path: string) => UserConfig
@@ -50,6 +57,7 @@ parentPort.on('message', async ({ port, taskName, target }: { port?: MessagePort
     'web-server': async (mode: Target) => import('@any-listen/web-server').then((m) => m.buildConfig(mode)),
     'web-preload': async (mode: Target) => import('@any-listen/web-server').then((m) => m.buildPreloadConfig(mode)),
     'view-main': getViewMainConfig,
+    'view-custom': getViewCustomConfig,
     'view-lyric': getViewLyricConfig,
     'extension-preload': async (mode: Target) => {
       return import('@any-listen/extension-preload/vite.config').then((m) => m.buildConfig(mode))

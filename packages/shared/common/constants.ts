@@ -6,6 +6,7 @@ export const EXTENSION_ENGINE = '1.5.1'
 
 export const DEV_SERVER_PORTS = {
   'view-main': 9200,
+  'view-custom': 9210,
   'view-lyric': 9300,
 } as const
 

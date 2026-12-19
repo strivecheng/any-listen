@@ -1,0 +1,5 @@
+export { skipNext, skipPrev, togglePlay } from '@/modules/player/actions'
+export { duration, musicInfo, playerPlaying, playing, progress, statusText } from '@/modules/player/reactive.svelte'
+export { playerState } from '@/modules/player/store/state'
+export { setShowPlayDetail } from '@/modules/playDetail/store/commit'
+export { scrollListTo } from '@/modules/app/store/action'

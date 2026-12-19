@@ -22,7 +22,10 @@ const assetsAll = {
       // ],
       [
         path.join(rootPath, 'packages/shared/theme/theme_images'),
-        path.join(rootPath, 'packages/desktop/dist/view-main/theme_images'),
+        path.join(
+          rootPath,
+          `packages/desktop/dist/${process.env.UI_TARGET === 'custom' ? 'view-custom' : 'view-main'}/theme_images`
+        ),
       ],
       [path.join(rootPath, 'packages/desktop/src/static'), path.join(rootPath, 'packages/desktop/dist/static')],
     ],

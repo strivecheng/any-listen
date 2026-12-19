@@ -1,0 +1,164 @@
+/* Any-Listen Plus — macOS HIG Design Tokens & Scoped Shell Overrides
+ * Zero global Preflight resets: legacy Less pages remain 100% intact.
+ */
+:root {
+  --alp-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --alp-accent: #fa2d48;
+  --alp-accent-hover: #e5253e;
+  --alp-accent-soft: rgba(250, 45, 72, 0.12);
+  --alp-sidebar-width: 236px;
+  --alp-topbar-height: 52px;
+  --alp-playbar-height: 68px;
+  --alp-radius-sm: 8px;
+  --alp-radius-md: 12px;
+  --alp-radius-lg: 16px;
+
+  --alp-sidebar-bg: rgba(246, 246, 248, 0.55);
+  --alp-sidebar-hover: rgba(0, 0, 0, 0.05);
+  --alp-sidebar-active: rgba(0, 0, 0, 0.085);
+  --alp-surface-main: #ffffff;
+  --alp-surface-topbar: rgba(255, 255, 255, 0.82);
+  --alp-surface-playbar: rgba(255, 255, 255, 0.84);
+  --alp-surface-input: rgba(0, 0, 0, 0.055);
+  --alp-border-subtle: rgba(0, 0, 0, 0.08);
+  --alp-border-playbar: rgba(0, 0, 0, 0.09);
+  --alp-shadow-playbar: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+
+  --alp-text-primary: rgba(0, 0, 0, 0.88);
+  --alp-text-secondary: rgba(0, 0, 0, 0.56);
+  --alp-text-tertiary: rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --alp-sidebar-bg: rgba(30, 30, 32, 0.45);
+    --alp-sidebar-hover: rgba(255, 255, 255, 0.07);
+    --alp-sidebar-active: rgba(255, 255, 255, 0.13);
+    --alp-surface-main: #1e1e1f;
+    --alp-surface-topbar: rgba(30, 30, 31, 0.82);
+    --alp-surface-playbar: rgba(38, 38, 42, 0.84);
+    --alp-surface-input: rgba(255, 255, 255, 0.08);
+    --alp-border-subtle: rgba(255, 255, 255, 0.09);
+    --alp-border-playbar: rgba(255, 255, 255, 0.12);
+    --alp-shadow-playbar: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.28);
+
+    --alp-text-primary: rgba(255, 255, 255, 0.92);
+    --alp-text-secondary: rgba(255, 255, 255, 0.62);
+    --alp-text-tertiary: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Bridge Any-Listen legacy theme tokens in macOS Dark Mode so reused
+   * Library / Setting / Extension / Search / PlayDetail & PlayBar icons
+   * always have crisp high-contrast dark-mode readability.
+   */
+  #container.anylisten-custom-root,
+  body {
+    --color-1000: rgb(255 255 255);
+    --color-950: rgb(245 245 247);
+    --color-900: rgb(235 235 239);
+    --color-850: rgb(226 226 231);
+    --color-800: rgb(212 212 218);
+    --color-750: rgb(198 198 205);
+    --color-700: rgb(184 184 192);
+    --color-650: rgb(170 170 179);
+    --color-600: rgb(156 156 166);
+    --color-550: rgb(148 148 158);
+    --color-500: rgb(138 138 148);
+    --color-450: rgb(152 152 162);
+    --color-400: rgb(120 120 130);
+    --color-350: rgb(104 104 114);
+    --color-300: rgb(88 88 98);
+    --color-250: rgb(74 74 82);
+    --color-200: rgb(62 62 68);
+    --color-150: rgb(52 52 58);
+    --color-100: rgb(44 44 48);
+    --color-050: rgb(36 36 40);
+    --color-000: rgb(30 30 31);
+
+    --color-theme: #ff455f;
+    --color-primary: #ff455f;
+    --color-primary-alpha-100: rgb(255 69 95 / 92%);
+    --color-primary-alpha-200: rgb(255 69 95 / 82%);
+    --color-primary-alpha-300: rgb(255 69 95 / 72%);
+    --color-primary-alpha-400: rgb(255 69 95 / 60%);
+    --color-primary-alpha-500: rgb(255 69 95 / 50%);
+    --color-primary-alpha-600: rgb(255 69 95 / 40%);
+    --color-primary-alpha-700: rgb(255 69 95 / 30%);
+    --color-primary-alpha-800: rgb(255 69 95 / 20%);
+    --color-primary-alpha-900: rgb(255 69 95 / 12%);
+
+    --color-primary-dark-100: #ff5c73;
+    --color-primary-dark-100-alpha-100: rgb(255 92 115 / 92%);
+    --color-primary-dark-100-alpha-200: rgb(255 92 115 / 82%);
+    --color-primary-dark-100-alpha-500: rgb(255 92 115 / 50%);
+    --color-primary-dark-500-alpha-200: rgb(255 255 255 / 92%);
+
+    --color-primary-light-100: rgb(255 255 255 / 36%);
+    --color-primary-light-100-alpha-400: rgb(255 255 255 / 45%);
+    --color-primary-light-100-alpha-600: rgb(255 255 255 / 26%);
+    --color-primary-light-100-alpha-800: rgb(255 255 255 / 14%);
+    --color-primary-light-200: rgb(255 255 255 / 24%);
+    --color-primary-light-200-alpha-700: rgb(255 255 255 / 18%);
+    --color-primary-light-300: rgb(168 168 178);
+    --color-primary-light-300-alpha-600: rgb(255 255 255 / 16%);
+    --color-primary-light-300-alpha-700: rgb(255 255 255 / 12%);
+    --color-primary-light-400: rgb(140 140 150);
+    --color-primary-light-400-alpha-700: rgb(255 255 255 / 9%);
+    --color-primary-light-500: rgb(72 72 78);
+    --color-primary-light-600: rgb(60 60 66);
+    --color-primary-light-700: rgb(50 50 56);
+    --color-primary-light-800: rgb(42 42 46);
+    --color-primary-light-900: rgb(36 36 40);
+    --color-primary-light-900-alpha-900: rgb(36 36 40 / 92%);
+    --color-primary-light-1000: #1e1e1f;
+    --color-primary-light-1000-alpha-100: rgb(30 30 31 / 92%);
+    --color-primary-light-1000-alpha-200: rgb(30 30 31 / 84%);
+
+    --color-font: rgba(255, 255, 255, 0.9);
+    --color-font-label: rgba(255, 255, 255, 0.58);
+    --color-nav-font: rgba(255, 255, 255, 0.9);
+    --color-primary-font: rgba(255, 255, 255, 0.9);
+    --color-primary-font-hover: #ff5c73;
+    --color-primary-font-active: #fa2d48;
+
+    --color-button-font: rgba(255, 255, 255, 0.86);
+    --color-button-font-selected: #ffffff;
+    --color-button-background: rgba(255, 255, 255, 0.08);
+    --color-button-background-hover: rgba(255, 255, 255, 0.14);
+    --color-button-background-selected: rgba(250, 45, 72, 0.22);
+    --color-button-background-active: rgba(250, 45, 72, 0.3);
+
+    --color-primary-background: rgba(255, 255, 255, 0.07);
+    --color-primary-background-hover: rgba(255, 255, 255, 0.11);
+    --color-primary-background-selected: rgba(250, 45, 72, 0.18);
+    --color-primary-background-active: rgba(250, 45, 72, 0.26);
+
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-app-background: #1a1a1c;
+    --color-main-background: #1e1e1f;
+    --color-content-background: #1e1e1f;
+  }
+}
+
+/* Remove Electron fake-shadow outer padding and let macOS native vibrancy shine through */
+html.desktop,
+html.desktop.transparent:not(.fullscreen) {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+html.desktop #root {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--alp-font-sans);
+}
+
+html.desktop #root::before {
+  display: none !important;
+}
+
+html.desktop #container.anylisten-custom-root {
+  background: transparent;
+  box-shadow: none;
+}

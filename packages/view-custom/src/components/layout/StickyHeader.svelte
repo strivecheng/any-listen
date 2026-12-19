@@ -1,0 +1,159 @@
+<script lang="ts">
+  import SearchInput from '@/components/layout/Header/SearchInput.svelte'
+  import { LIST_IDS, location, push, query, userListsAll } from '@custom/bridge'
+
+  const pageTitle = $derived.by(() => {
+    if ($location === '/settings') return '偏好设置'
+    if ($location === '/extenstion') return '扩展管理'
+    if ($location.startsWith('/online')) return '在线资源'
+    if ($location === '/library') {
+      if ($query.id === LIST_IDS.LOVE) return '我喜欢的'
+      if ($query.id === LIST_IDS.LAST_PLAYED) return '最近播放'
+      const matched = $userListsAll.find((l) => l.id === $query.id)
+      return matched?.name || '资料库'
+    }
+    if ($location === '/list' || $location === '/search') return '搜索'
+    return 'Any-Listen Plus'
+  })
+
+  const goBack = () => window.history.back()
+  const goForward = () => window.history.forward()
+</script>
+
+<header class="alp-topbar drag-no-any-modal">
+  <div class="alp-topbar-left no-drag">
+    <div class="alp-nav-arrows">
+      <button type="button" class="alp-icon-btn" title="后退" onclick={goBack}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button type="button" class="alp-icon-btn" title="前进" onclick={goForward}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+    <h1 class="alp-page-title">{pageTitle}</h1>
+  </div>
+
+  <div class="alp-topbar-right no-drag">
+    <div class="alp-search-slot">
+      <SearchInput />
+    </div>
+    <button
+      type="button"
+      class="alp-icon-btn"
+      class:active={$location === '/extenstion'}
+      title="扩展管理"
+      onclick={() => void push('/extenstion')}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path
+          d="M14 3a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v3h-2a2 2 0 1 0 0 4h2v3a2 2 0 0 1-2 2h-3v-2a2 2 0 1 0-4 0v2H9a2 2 0 0 1-2-2v-3H5a2 2 0 1 1 0-4h2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2Z"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="alp-icon-btn"
+      class:active={$location === '/settings'}
+      title="偏好设置"
+      onclick={() => void push('/settings')}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"
+        />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<style lang="less">
+  .alp-topbar {
+    position: relative;
+    z-index: 10;
+    flex: none;
+    height: var(--alp-topbar-height);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--alp-surface-topbar);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--alp-border-subtle);
+  }
+
+  .alp-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .alp-nav-arrows {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .alp-page-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--alp-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .alp-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .alp-search-slot {
+    display: flex;
+    align-items: center;
+    max-width: 260px;
+  }
+
+  .alp-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--alp-radius-sm);
+    color: var(--alp-text-secondary);
+    cursor: pointer;
+    transition:
+      background-color 110ms ease,
+      color 110ms ease;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      background: var(--alp-sidebar-hover);
+      color: var(--alp-text-primary);
+    }
+
+    &.active {
+      background: var(--alp-accent-soft);
+      color: var(--alp-accent);
+    }
+  }
+</style>

@@ -41,8 +41,9 @@ export const initWinMain = () => {
   initRendererEvent((name, data) => {
     getWebContents()?.send(name, data)
   })
-  // initUpdate()
-  if (process.env.NODE_ENV === 'production') initUpdate()
+  const isCustomUI = (process.env.UI_TARGET || __UI_TARGET__) === 'custom'
+  // 定制版禁用官方自动更新，避免被官方安装包覆盖
+  if (process.env.NODE_ENV === 'production' && !isCustomUI) initUpdate()
   initMainWindowHandlerTray(winMainEvent, isExistWindow, isShowWindow)
   // initMainWindowHandlerUserApi(winMainEvent)
   // initMainWindowHandlerSync(winMainEvent)
@@ -50,7 +51,7 @@ export const initWinMain = () => {
   appEvent.on('updated_config', (keys, setting) => {
     void rendererIPC.settingChanged(keys, setting)
 
-    if (keys.includes('common.windowSizeId') && !winMainState.isFullScreen) {
+    if (!isCustomUI && keys.includes('common.windowSizeId') && !winMainState.isFullScreen) {
       const windowSizeInfo = getWindowSizeInfo(setting['common.windowSizeId']!)
       setWindowBounds({ width: windowSizeInfo.width, height: windowSizeInfo.height })
     }
