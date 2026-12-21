@@ -48,12 +48,11 @@
   class:loved
   class:min
   aria-label={loved ? $t('music_unlove') : $t('music_love')}
-  title={loved ? $t('music_unlove') : $t('music_love')}
   onclick={handleToggle}
 >
-  <svg viewBox="0 0 24 24" fill={loved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.75">
+  <svg viewBox="0 0 24 24" fill={loved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.65" aria-hidden="true">
     <path
-      d="M12 20.25s-7.5-4.35-9.2-8.7C1.55 8.35 3.6 5 6.85 5c1.9 0 3.55.98 5.15 2.7C13.6 5.98 15.25 5 17.15 5 20.4 5 22.45 8.35 21.2 11.55c-1.7 4.35-9.2 8.7-9.2 8.7Z"
+      d="M12 19.2s-6.75-4.1-8.2-7.8C2.7 8.55 4.55 5.6 7.45 5.6c1.75 0 3.25.92 4.55 2.42 1.3-1.5 2.8-2.42 4.55-2.42 2.9 0 4.75 2.95 3.65 5.8-1.45 3.7-8.2 7.8-8.2 7.8Z"
       stroke-linecap="round"
       stroke-linejoin="round"
     />
@@ -65,8 +64,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border: none;
     border-radius: 7px;
@@ -79,8 +78,8 @@
       transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 
     svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {
@@ -92,12 +91,12 @@
       transform: scale(0.88);
     }
 
-    /* 始终保持已收藏为实心红心、未收藏为空心线框心 */
+    /* 柔和珊瑚红实心爱心（已收藏）/ 细线空心爱心（未收藏） */
     &.loved {
-      color: #fa2d48;
+      color: #ff6b78;
 
       &:hover {
-        color: #ff4560;
+        color: #ff5464;
       }
     }
 

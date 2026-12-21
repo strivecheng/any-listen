@@ -42,6 +42,7 @@
   let duplicate = $state(false)
   let listsort = $state(false)
   let musicList = $state<ComponentExports<typeof List> | null>(null)
+  const firstCover = $derived(list.find((m) => m.meta?.picUrl)?.meta?.picUrl || '')
 
   export const setScrollPosition = (number: number, animate?: boolean) => {
     musicList?.setScrollPosition(number, animate)
@@ -101,6 +102,7 @@
       <Header
         disabled={loading || error}
         {listinfo}
+        {firstCover}
         musiccount={listinfo.count ?? list.length}
         {source}
         saveable={listinfo.saveable}

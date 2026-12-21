@@ -25,13 +25,13 @@
 <header class="alp-topbar drag-no-any-modal">
   <div class="alp-topbar-left no-drag">
     <div class="alp-nav-arrows">
-      <button type="button" class="alp-icon-btn" title="后退" onclick={goBack}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button type="button" class="alp-icon-btn" aria-label="后退" onclick={goBack}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <button type="button" class="alp-icon-btn" title="前进" onclick={goForward}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button type="button" class="alp-icon-btn" aria-label="前进" onclick={goForward}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
@@ -47,10 +47,10 @@
       type="button"
       class="alp-icon-btn"
       class:active={$location === '/stats'}
-      title="听歌统计 (⌘2)"
+      aria-label="听歌统计 (⌘2)"
       onclick={() => void push('/stats')}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M4 20V12M10 20V6M16 20v-9M22 20V9" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </button>
@@ -58,10 +58,10 @@
       type="button"
       class="alp-icon-btn"
       class:active={$location === '/extenstion'}
-      title="扩展管理"
+      aria-label="扩展管理"
       onclick={() => void push('/extenstion')}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <path
           d="M14 3a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v3h-2a2 2 0 1 0 0 4h2v3a2 2 0 0 1-2 2h-3v-2a2 2 0 1 0-4 0v2H9a2 2 0 0 1-2-2v-3H5a2 2 0 1 1 0-4h2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2Z"
           stroke-linejoin="round"
@@ -72,10 +72,10 @@
       type="button"
       class="alp-icon-btn"
       class:active={$location === '/settings'}
-      title="偏好设置"
+      aria-label="偏好设置 (⌘,)"
       onclick={() => void push('/settings')}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <circle cx="12" cy="12" r="3" />
         <path
           d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Image from '@/components/base/Image.svelte'
+  import MusicHeartBtn from '@/components/common/MusicHeartBtn.svelte'
   import {
     LIST_IDS,
     computeTasteRecommendations,
+    fetchUnlovedRecommendations,
     getAllList,
     getListMusics,
     getMonthlyPulse,
@@ -18,23 +20,48 @@
     subscribeStats,
     togglePlay,
     userListsAll,
+    type DiscoverOrigin,
     type LibraryTrackRef,
     type MonthlyPulseSummary,
-    type RecommendationMode,
-    type TasteRecommendation,
+    type OnlineDiscoverItem,
   } from '@custom/bridge'
 
+  type HomeRecTab = 'fresh' | 'discover' | 'favorites'
+
   let loading = $state(true)
+  let loadingFresh = $state(false)
   let recentTracks = $state.raw<AnyListen.Music.MusicInfo[]>([])
+  let lovedTracks = $state.raw<AnyListen.Music.MusicInfo[]>([])
   let allLibraryTracks = $state.raw<LibraryTrackRef[]>([])
+  let otherLibraryTracks = $state.raw<LibraryTrackRef[]>([])
   let listTrackMap = $state.raw<Map<string, AnyListen.Music.MusicInfo[]>>(new Map())
+  let freshItems = $state.raw<OnlineDiscoverItem[]>([])
+  let freshOrigin = $state<DiscoverOrigin>('fallback-loved')
   let recSeed = $state(1)
-  let recMode = $state<RecommendationMode>('balanced')
+  let recMode = $state<HomeRecTab>('fresh')
   let pulse = $state<MonthlyPulseSummary>(getMonthlyPulse())
 
-  const recommendations = $derived<TasteRecommendation[]>(
-    computeTasteRecommendations(allLibraryTracks, recSeed, 6, recMode)
-  )
+  const recommendations = $derived.by<OnlineDiscoverItem[]>(() => {
+    if (recMode === 'fresh') {
+      if (freshItems.length > 0) return freshItems
+      return computeTasteRecommendations(allLibraryTracks, recSeed, 6, 'discover')
+    }
+    return computeTasteRecommendations(allLibraryTracks, recSeed, 6, recMode)
+  })
+
+  const recSubtitle = $derived.by(() => {
+    if (recMode === 'fresh') {
+      if (freshOrigin === 'online' && freshItems.length > 0) {
+        return '根据你的听歌喜好，从在线音源为你发现尚未收藏的新歌（已自动排除「我喜欢的」）'
+      }
+      if (freshOrigin === 'local-unloved' && freshItems.length > 0) {
+        return '从你的其他歌单与曲库中挑选尚未收藏的新鲜曲目（已自动排除「我喜欢的」）'
+      }
+      return '当前暂无可用在线新歌池，已为你切换为曲库遗珠重温（安装在线音源扩展即可开启全网新歌发现）'
+    }
+    if (recMode === 'discover') return '从你的曲库中发掘尚未听过或久未重温的宝藏单曲'
+    return '基于你的听歌记录，挑选最常循环的心头好'
+  })
 
   const heroTrack = $derived.by(() => {
     if ($musicInfo.id) {
@@ -79,14 +106,27 @@
         recentTracks = []
       }
 
-      // 2. Scan up to 12 playlists/libraries for recommendations & cover wall
+      // 2. Load loved tracks explicitly for exclusion & taste profile
+      let loved: AnyListen.Music.MusicInfo[] = []
+      try {
+        loved = await getListMusics(LIST_IDS.LOVE)
+        map.set(LIST_IDS.LOVE, loved)
+      } catch {
+        loved = []
+      }
+      lovedTracks = loved
+
+      // 3. Scan up to 12 playlists/libraries for recommendations & cover wall
+      const otherRefs: LibraryTrackRef[] = []
       for (const l of lists.slice(0, 12)) {
         try {
-          const musics = await getListMusics(l.id)
+          const musics = map.get(l.id) ?? (await getListMusics(l.id))
           map.set(l.id, musics)
           if (l.id !== LIST_IDS.LAST_PLAYED) {
             for (let i = 0; i < Math.min(musics.length, 150); i++) {
-              refs.push({ listId: l.id, listName: l.name, index: i, music: musics[i] })
+              const ref: LibraryTrackRef = { listId: l.id, listName: l.name, index: i, music: musics[i] }
+              refs.push(ref)
+              if (l.id !== LIST_IDS.LOVE) otherRefs.push(ref)
             }
           }
         } catch {
@@ -103,8 +143,30 @@
 
       listTrackMap = map
       allLibraryTracks = refs
+      otherLibraryTracks = otherRefs
+      void loadFreshDiscover(1)
     } finally {
       loading = false
+    }
+  }
+
+  const loadFreshDiscover = async (seedVal: number) => {
+    loadingFresh = true
+    try {
+      const res = await fetchUnlovedRecommendations({
+        lovedTracks,
+        recentTracks,
+        otherLibraryTracks,
+        seed: seedVal,
+        limit: 6,
+      })
+      freshItems = res.items
+      freshOrigin = res.origin
+    } catch {
+      freshItems = []
+      freshOrigin = 'fallback-loved'
+    } finally {
+      loadingFresh = false
     }
   }
 
@@ -130,13 +192,21 @@
     void playList(LIST_IDS.LAST_PLAYED, $state.snapshot(fullRecent), idx)
   }
 
-  const playRecommended = (rec: TasteRecommendation) => {
+  const playRecommended = (rec: OnlineDiscoverItem, idx: number) => {
+    if (rec.isOnline) {
+      const list = recommendations.map((item) => $state.snapshot(item.music))
+      void playList('alp_home_discover', list, idx)
+      return
+    }
     const full = listTrackMap.get(rec.listId) || [rec.music]
     void playList(rec.listId, $state.snapshot(full), rec.index)
   }
 
   const shuffleRecommendations = () => {
     recSeed += 1
+    if (recMode === 'fresh') {
+      void loadFreshDiscover(recSeed)
+    }
   }
 
   const greeting = $derived.by(() => {
@@ -230,35 +300,25 @@
       </div>
     </section>
 
-    <!-- 为你推荐（基于个人听歌偏好） -->
+    <!-- 为你推荐（基于个人听歌偏好，默认自动排除「我喜欢的」） -->
     <section class="alp-section">
       <div class="alp-section-head">
         <div>
           <h3 class="alp-section-title">为你推荐</h3>
-          <p class="alp-section-sub">根据你的听歌记录与曲库偏好动态挑选</p>
+          <p class="alp-section-sub">{recSubtitle}</p>
         </div>
-        {#if recommendations.length > 0}
+        {#if recommendations.length > 0 || loadingFresh}
           <div class="alp-rec-tools">
             <div class="alp-rec-modes" role="tablist" aria-label="推荐偏好">
               <button
                 type="button"
                 class="alp-rec-mode-btn"
-                class:active={recMode === 'balanced'}
+                class:active={recMode === 'fresh'}
                 onclick={() => {
-                  recMode = 'balanced'
+                  recMode = 'fresh'
                 }}
               >
-                综合
-              </button>
-              <button
-                type="button"
-                class="alp-rec-mode-btn"
-                class:active={recMode === 'favorites'}
-                onclick={() => {
-                  recMode = 'favorites'
-                }}
-              >
-                偏爱
+                发现新歌
               </button>
               <button
                 type="button"
@@ -268,22 +328,45 @@
                   recMode = 'discover'
                 }}
               >
-                遗珠
+                曲库遗珠
+              </button>
+              <button
+                type="button"
+                class="alp-rec-mode-btn"
+                class:active={recMode === 'favorites'}
+                onclick={() => {
+                  recMode = 'favorites'
+                }}
+              >
+                心头回味
               </button>
             </div>
-            <button type="button" class="alp-link-btn" onclick={shuffleRecommendations}>换一批</button>
+            <button type="button" class="alp-link-btn" disabled={loadingFresh} onclick={shuffleRecommendations}>
+              {loadingFresh ? '发现中...' : '换一批'}
+            </button>
           </div>
         {/if}
       </div>
 
-      {#if loading}
-        <div class="alp-empty-box">正在分析你的曲库与听歌偏好...</div>
+      {#if loading || (recMode === 'fresh' && loadingFresh && recommendations.length === 0)}
+        <div class="alp-empty-box">正在根据你的听歌偏好挑选未收藏新歌...</div>
       {:else if recommendations.length === 0}
         <div class="alp-empty-box">曲库里还没有歌曲，点击左侧「我的歌单」旁的 + 新建本地列表即可开始。</div>
       {:else}
         <div class="alp-rec-grid">
-          {#each recommendations as rec (rec.music.id)}
-            <button type="button" class="alp-rec-card" onclick={() => playRecommended(rec)}>
+          {#each recommendations as rec, idx (rec.music.id)}
+            <div
+              class="alp-rec-card"
+              role="button"
+              tabindex="0"
+              onclick={() => playRecommended(rec, idx)}
+              onkeydown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  playRecommended(rec, idx)
+                }
+              }}
+            >
               <div class="alp-rec-cover">
                 {#if rec.music.meta?.picUrl}
                   <Image decoding="async" loading="lazy" src={rec.music.meta.picUrl} />
@@ -297,7 +380,10 @@
                 <div class="alp-rec-name">{rec.music.name}</div>
                 <div class="alp-rec-singer">{rec.music.singer || '未知歌手'}</div>
               </div>
-            </button>
+              <div class="alp-rec-heart">
+                <MusicHeartBtn musicinfo={rec.music} min />
+              </div>
+            </div>
           {/each}
         </div>
       {/if}
@@ -876,6 +962,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .alp-rec-heart {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    margin-left: 2px;
   }
 
   .alp-quick-grid {

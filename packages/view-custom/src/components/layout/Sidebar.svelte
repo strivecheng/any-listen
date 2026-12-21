@@ -1,11 +1,13 @@
 <script lang="ts">
-  import type { ComponentExports } from 'svelte'
+  import { onMount, type ComponentExports } from 'svelte'
   import Menu from '@/components/layout/Aside/MyList/Menu.svelte'
   import type { Position } from '@/components/base/Menu.svelte'
+  import { musicLibraryEvent } from '@/modules/musicLibrary/store/event'
   import {
     LIST_IDS,
     defaultLists,
     getAllList,
+    getListMusics,
     location,
     push,
     query,
@@ -19,6 +21,23 @@
   let menu: ComponentExports<typeof Menu>
   let playlistsExpanded = $state(true)
   let contextActiveId = $state<string | null>(null)
+  let loveCount = $state(0)
+
+  const refreshLoveCount = async () => {
+    try {
+      const list = await getListMusics(LIST_IDS.LOVE)
+      loveCount = list.length
+    } catch {
+      loveCount = 0
+    }
+  }
+
+  onMount(() => {
+    void refreshLoveCount()
+    return musicLibraryEvent.on('listMusicChanged', (ids) => {
+      if (ids.includes(LIST_IDS.LOVE)) void refreshLoveCount()
+    })
+  })
 
   const userLists = useUserList(null)
   const newExtVerNum = useExtensionNewVersionNum()
@@ -120,6 +139,9 @@
           />
         </svg>
         <span class="alp-label">我喜欢的</span>
+        {#if loveCount > 0}
+          <span class="alp-count">{loveCount}</span>
+        {/if}
       </button>
 
       {#each $defaultLists.filter((l) => l.id !== LIST_IDS.LOVE && l.id !== LIST_IDS.LAST_PLAYED) as dlist (dlist.id)}
@@ -498,6 +520,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .alp-count {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--alp-text-tertiary);
   }
 
   .alp-tag {

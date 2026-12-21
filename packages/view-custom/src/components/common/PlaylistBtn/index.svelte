@@ -16,10 +16,12 @@
     })
   }}
 >
-  <span class="alp-pb-icon" title={$t('player__list')}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-      <path d="M4 6h11M4 12h11M4 18h7" stroke-linecap="round" />
-      <path d="M18 11v6.2a1.8 1.8 0 1 1-1.2-1.7V11l4-1v2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <span class="alp-pb-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="6.5" x2="20" y2="6.5" />
+      <line x1="4" y1="12" x2="14.5" y2="12" />
+      <line x1="4" y1="17.5" x2="11.5" y2="17.5" />
+      <path d="M16.5 13.5 20 15.75 16.5 18Z" fill="currentColor" stroke="none" />
     </svg>
   </span>
   {#snippet content()}
@@ -36,8 +38,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 7px;
     color: var(--alp-text-secondary);
     cursor: pointer;
@@ -46,8 +48,8 @@
       color 120ms ease;
 
     svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {

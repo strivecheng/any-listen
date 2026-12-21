@@ -27,15 +27,15 @@
 </script>
 
 <PopupBtn onwheel={handleWheel} aria-label={label}>
-  <span class="alp-pb-icon" class:muted={level === 'mute'} title={label}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-      <path d="M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8L11 18.5V5.5Z" stroke-linejoin="round" />
+  <span class="alp-pb-icon" class:muted={level === 'mute'}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11.2 6.4 7.4 9.5H4.8a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2.6l3.8 3.1V6.4Z" />
       {#if level === 'mute'}
-        <path d="m15.5 9.5 5 5M20.5 9.5l-5 5" stroke-linecap="round" />
+        <path d="m15.2 9.8 4.4 4.4M19.6 9.8l-4.4 4.4" />
       {:else if level === 'low'}
-        <path d="M15.2 9.2a4 4 0 0 1 0 5.6" stroke-linecap="round" />
+        <path d="M14.8 9.6a3.5 3.5 0 0 1 0 4.8" />
       {:else}
-        <path d="M15.2 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" stroke-linecap="round" />
+        <path d="M14.8 9.6a3.5 3.5 0 0 1 0 4.8M17.4 7.4a6.6 6.6 0 0 1 0 9.2" />
       {/if}
     </svg>
   </span>
@@ -60,8 +60,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 7px;
     color: var(--alp-text-secondary);
     cursor: pointer;
@@ -70,8 +70,8 @@
       color 120ms ease;
 
     svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {

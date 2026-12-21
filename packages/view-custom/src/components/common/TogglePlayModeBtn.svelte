@@ -15,37 +15,47 @@
   }
 </script>
 
+{#snippet modeIcon(mode: AnyListen.AppSetting['player.togglePlayMethod'])}
+  {#if mode == 'listLoop'}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16.8 5.2 19.5 7.8 16.8 10.4" />
+      <path d="M4.5 11.5V10a2.2 2.2 0 0 1 2.2-2.2h12.6" />
+      <path d="M7.2 18.8 4.5 16.2 7.2 13.6" />
+      <path d="M19.5 12.5V14a2.2 2.2 0 0 1-2.2 2.2H4.7" />
+    </svg>
+  {:else if mode == 'random'}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17.2 5.6 19.6 8 17.2 10.4" />
+      <path d="M17.2 13.6 19.6 16 17.2 18.4" />
+      <path d="M4.5 8h2.6c1.5 0 2.6.8 3.6 2.1l2.6 3.8c1 1.3 2.1 2.1 3.6 2.1h2.5" />
+      <path d="M4.5 16h2.6c1.1 0 2-.4 2.8-1.2M13.5 9.8c.9-1.1 2-1.8 3.4-1.8h2.5" />
+    </svg>
+  {:else if mode == 'singleLoop'}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16.8 5.2 19.5 7.8 16.8 10.4" />
+      <path d="M4.5 11.5V10a2.2 2.2 0 0 1 2.2-2.2h12.6" />
+      <path d="M7.2 18.8 4.5 16.2 7.2 13.6" />
+      <path d="M19.5 12.5V14a2.2 2.2 0 0 1-2.2 2.2H4.7" />
+      <path d="M12.2 14.2V9.8l-1.3.9" />
+    </svg>
+  {:else if mode == 'list'}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4.5" y1="7" x2="19.5" y2="7" />
+      <line x1="4.5" y1="12" x2="19.5" y2="12" />
+      <line x1="4.5" y1="17" x2="13.5" y2="17" />
+      <path d="m16.8 14.8 2.4 2.2-2.4 2.2" />
+    </svg>
+  {:else}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.2" />
+      <rect x="9.3" y="9.3" width="5.4" height="5.4" rx="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  {/if}
+{/snippet}
+
 <PopupBtn bind:this={popup} aria-label={nextTogglePlay.name}>
-  <span class="alp-pb-icon" title={nextTogglePlay.name}>
-    {#if togglePlayMethod.val == 'listLoop'}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <path d="M17 2.5 20.5 6 17 9.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M3.5 11.5V9a3 3 0 0 1 3-3h14" stroke-linecap="round" />
-        <path d="M7 21.5 3.5 18 7 14.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14" stroke-linecap="round" />
-      </svg>
-    {:else if togglePlayMethod.val == 'random'}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <path d="M17 3h4v4M3 18l5.5-5.5M14 9l7-6M17 21h4v-4M3 6l18 15" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    {:else if togglePlayMethod.val == 'singleLoop'}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <path d="M17 2.5 20.5 6 17 9.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M3.5 11.5V9a3 3 0 0 1 3-3h14" stroke-linecap="round" />
-        <path d="M7 21.5 3.5 18 7 14.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14" stroke-linecap="round" />
-        <path d="M12.2 14.5v-5l-1.5 1" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    {:else if togglePlayMethod.val == 'list'}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <path d="M4 7h12M4 12h12M4 17h8M17 15l3 2-3 2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    {:else}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <circle cx="12" cy="12" r="8" />
-        <path d="M9.5 9.5h5v5h-5z" fill="currentColor" stroke="none" />
-      </svg>
-    {/if}
+  <span class="alp-pb-icon">
+    {@render modeIcon(togglePlayMethod.val)}
   </span>
 
   {#snippet content()}
@@ -55,68 +65,45 @@
         class="alp-mode-btn"
         class:active={togglePlayMethod.val == 'listLoop'}
         aria-label={$t('player__play_toggle_mode_list_loop')}
-        title={$t('player__play_toggle_mode_list_loop')}
         onclick={() => toggleMode('listLoop')}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M17 2.5 20.5 6 17 9.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M3.5 11.5V9a3 3 0 0 1 3-3h14" stroke-linecap="round" />
-          <path d="M7 21.5 3.5 18 7 14.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14" stroke-linecap="round" />
-        </svg>
+        {@render modeIcon('listLoop')}
       </button>
       <button
         type="button"
         class="alp-mode-btn"
         class:active={togglePlayMethod.val == 'random'}
         aria-label={$t('player__play_toggle_mode_random')}
-        title={$t('player__play_toggle_mode_random')}
         onclick={() => toggleMode('random')}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M17 3h4v4M3 18l5.5-5.5M14 9l7-6M17 21h4v-4M3 6l18 15" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        {@render modeIcon('random')}
       </button>
       <button
         type="button"
         class="alp-mode-btn"
         class:active={togglePlayMethod.val == 'list'}
         aria-label={$t('player__play_toggle_mode_list')}
-        title={$t('player__play_toggle_mode_list')}
         onclick={() => toggleMode('list')}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M4 7h12M4 12h12M4 17h8M17 15l3 2-3 2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        {@render modeIcon('list')}
       </button>
       <button
         type="button"
         class="alp-mode-btn"
         class:active={togglePlayMethod.val == 'singleLoop'}
         aria-label={$t('player__play_toggle_mode_single_loop')}
-        title={$t('player__play_toggle_mode_single_loop')}
         onclick={() => toggleMode('singleLoop')}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M17 2.5 20.5 6 17 9.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M3.5 11.5V9a3 3 0 0 1 3-3h14" stroke-linecap="round" />
-          <path d="M7 21.5 3.5 18 7 14.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14" stroke-linecap="round" />
-          <path d="M12.2 14.5v-5l-1.5 1" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        {@render modeIcon('singleLoop')}
       </button>
       <button
         type="button"
         class="alp-mode-btn"
         class:active={togglePlayMethod.val == 'none'}
         aria-label={$t('player__play_toggle_mode_none')}
-        title={$t('player__play_toggle_mode_none')}
         onclick={() => toggleMode('none')}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <circle cx="12" cy="12" r="8" />
-          <path d="M9.5 9.5h5v5h-5z" fill="currentColor" stroke="none" />
-        </svg>
+        {@render modeIcon('none')}
       </button>
     </div>
   {/snippet}
@@ -127,8 +114,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 7px;
     color: var(--alp-text-secondary);
     cursor: pointer;
@@ -137,8 +124,8 @@
       color 120ms ease;
 
     svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {
@@ -150,7 +137,7 @@
   .setting {
     display: flex;
     flex-flow: row nowrap;
-    gap: 6px;
+    gap: 4px;
     padding: 2px;
   }
 
@@ -158,11 +145,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: none;
-    border-radius: 7px;
+    border-radius: 8px;
     background: transparent;
     color: var(--alp-text-secondary);
     cursor: pointer;
@@ -171,8 +158,8 @@
       color 110ms ease;
 
     svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
     }
 
     &:hover {

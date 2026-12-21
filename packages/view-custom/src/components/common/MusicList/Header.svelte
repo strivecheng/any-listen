@@ -8,6 +8,7 @@
     source,
     disabled,
     listinfo,
+    firstCover = '',
     musiccount,
     multimode,
     finding,
@@ -24,6 +25,7 @@
     source: AnyListen.Player.SourceType
     disabled: boolean
     listinfo: ListInfo
+    firstCover?: string
     musiccount: number
     multimode: boolean
     finding: boolean
@@ -45,11 +47,13 @@
     if (listinfo.type === 'default') return '智能资料库'
     return '个人歌单'
   })
+
+  const heroCover = $derived(listinfo.pic || firstCover || undefined)
 </script>
 
 <div class="alp-list-hero">
   <div class="alp-hero-cover">
-    <Image src={listinfo.pic} icon={listinfo.picIcon} />
+    <Image src={heroCover} icon={listinfo.picIcon} />
   </div>
 
   <div class="alp-hero-body">
@@ -92,8 +96,11 @@
           <span>{$t('play_all')}</span>
         </button>
         <button type="button" class="alp-pill-secondary" disabled={!musiccount || disabled} onclick={onplayrandom}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M17 3h4v4M3 18l5.5-5.5M14 9l7-6M17 21h4v-4M3 6l18 15" stroke-linecap="round" stroke-linejoin="round" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.2 5.6 19.6 8 17.2 10.4" />
+            <path d="M17.2 13.6 19.6 16 17.2 18.4" />
+            <path d="M4.5 8h2.6c1.5 0 2.6.8 3.6 2.1l2.6 3.8c1 1.3 2.1 2.1 3.6 2.1h2.5" />
+            <path d="M4.5 16h2.6c1.1 0 2-.4 2.8-1.2M13.5 9.8c.9-1.1 2-1.8 3.4-1.8h2.5" />
           </svg>
           <span>{$t('play_random')}</span>
         </button>

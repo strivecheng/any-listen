@@ -17,7 +17,6 @@
   class="alp-lyric-btn"
   class:active={desktopLyricEnable.val}
   aria-label={toggleDesktopLyricBtnTitle}
-  title={toggleDesktopLyricBtnTitle}
   onclick={async () => {
     await updateSetting({ 'desktopLyric.enable': !settingState.setting['desktopLyric.enable'] })
   }}
@@ -34,8 +33,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border: none;
     border-radius: 7px;
@@ -56,7 +55,7 @@
 
       .alp-lyric-badge {
         background: var(--alp-accent-soft);
-        border-color: color-mix(in srgb, var(--alp-accent) 42%, transparent);
+        border-color: color-mix(in srgb, var(--alp-accent) 46%, transparent);
         color: var(--alp-accent);
       }
     }
@@ -66,11 +65,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 18px;
-    border-radius: 5px;
-    border: 1.4px solid currentColor;
-    font-size: 11px;
+    width: 17px;
+    height: 16px;
+    border-radius: 4.5px;
+    border: 1.5px solid currentColor;
+    font-size: 10px;
     font-weight: 600;
     line-height: 1;
     transition:
