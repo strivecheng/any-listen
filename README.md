@@ -131,7 +131,7 @@ bash docs/any-listen-plus/migrate-official-data.sh
 
 ```bash
 # 1. 克隆并切换到定制 UI 分支
-git clone -b custom/macos-ui https://github.com/any-listen/any-listen.git
+git clone -b custom/macos-ui https://github.com/strivecheng/any-listen.git
 cd any-listen
 
 # 2. 安装依赖
