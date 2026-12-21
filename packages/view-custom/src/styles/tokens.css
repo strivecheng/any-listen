@@ -1,11 +1,16 @@
-/* Any-Listen Plus — macOS HIG Design Tokens & Scoped Shell Overrides
- * Zero global Preflight resets: legacy Less pages remain 100% intact.
+/* Any-Listen Plus — macOS HIG Design Tokens & Authoritative Legacy Token Bridge
+ * Single source of truth for ALL Light & Dark tokens across view-custom and reused view-main views.
  */
 :root {
   --alp-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-  --alp-accent: #fa2d48;
-  --alp-accent-hover: #e5253e;
-  --alp-accent-soft: rgba(250, 45, 72, 0.12);
+
+  /* Unified macOS Accent Color (defaults to Apple Music Crimson; follows Settings chromatic themes) */
+  --alp-accent: var(--alp-user-accent, #fa2d48);
+  --alp-accent-hover: color-mix(in srgb, var(--alp-accent) 88%, #000000);
+  --alp-accent-soft: color-mix(in srgb, var(--alp-accent) 11%, transparent);
+  --alp-accent-soft-hover: color-mix(in srgb, var(--alp-accent) 18%, transparent);
+  --alp-accent-ring: color-mix(in srgb, var(--alp-accent) 26%, transparent);
+
   --alp-sidebar-width: 236px;
   --alp-topbar-height: 52px;
   --alp-playbar-height: 68px;
@@ -13,46 +18,177 @@
   --alp-radius-md: 12px;
   --alp-radius-lg: 16px;
 
-  --alp-sidebar-bg: rgba(246, 246, 248, 0.55);
-  --alp-sidebar-hover: rgba(0, 0, 0, 0.05);
-  --alp-sidebar-active: rgba(0, 0, 0, 0.085);
+  /* Light Mode — Airy macOS Sonoma/Sequoia Surfaces */
+  --alp-sidebar-bg: rgba(246, 246, 248, 0.56);
+  --alp-sidebar-hover: rgba(0, 0, 0, 0.042);
+  --alp-sidebar-active: rgba(0, 0, 0, 0.075);
   --alp-surface-main: #ffffff;
-  --alp-surface-topbar: rgba(255, 255, 255, 0.82);
-  --alp-surface-playbar: rgba(255, 255, 255, 0.84);
-  --alp-surface-input: rgba(0, 0, 0, 0.055);
-  --alp-border-subtle: rgba(0, 0, 0, 0.08);
-  --alp-border-playbar: rgba(0, 0, 0, 0.09);
-  --alp-shadow-playbar: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+  --alp-surface-canvas: #fafafc;
+  --alp-surface-card: #ffffff;
+  --alp-surface-card-hover: #fbfbfd;
+  --alp-surface-subtle: rgba(0, 0, 0, 0.028);
+  --alp-surface-topbar: rgba(255, 255, 255, 0.84);
+  --alp-surface-playbar: rgba(255, 255, 255, 0.88);
+  --alp-surface-popover: rgba(255, 255, 255, 0.95);
+  --alp-surface-input: rgba(0, 0, 0, 0.036);
+
+  --alp-border-subtle: rgba(0, 0, 0, 0.065);
+  --alp-border-card: rgba(0, 0, 0, 0.06);
+  --alp-border-playbar: rgba(0, 0, 0, 0.08);
+  --alp-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.028), 0 1px 1px rgba(0, 0, 0, 0.018);
+  --alp-shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.055), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --alp-shadow-playbar: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.05);
 
   --alp-text-primary: rgba(0, 0, 0, 0.88);
   --alp-text-secondary: rgba(0, 0, 0, 0.56);
   --alp-text-tertiary: rgba(0, 0, 0, 0.38);
+
+  /* Complete Light Mode Legacy Token Bridge */
+  --color-1000: rgb(28 28 30);
+  --color-950: rgb(42 42 46);
+  --color-900: rgb(56 56 62);
+  --color-850: rgb(72 72 78);
+  --color-800: rgb(88 88 94);
+  --color-750: rgb(104 104 112);
+  --color-700: rgb(120 120 128);
+  --color-650: rgb(134 134 142);
+  --color-600: rgb(148 148 156);
+  --color-550: rgb(162 162 170);
+  --color-500: rgb(176 176 184);
+  --color-450: rgb(190 190 198);
+  --color-400: rgb(204 204 210);
+  --color-350: rgb(216 216 222);
+  --color-300: rgb(226 226 232);
+  --color-250: rgb(234 234 238);
+  --color-200: rgb(240 240 244);
+  --color-150: rgb(245 245 248);
+  --color-100: rgb(248 248 250);
+  --color-050: rgb(252 252 253);
+  --color-000: rgb(255 255 255);
+
+  --color-theme: var(--alp-accent);
+  --color-primary: var(--alp-accent);
+  --color-primary-alpha-100: color-mix(in srgb, var(--alp-accent) 92%, transparent);
+  --color-primary-alpha-200: color-mix(in srgb, var(--alp-accent) 82%, transparent);
+  --color-primary-alpha-300: color-mix(in srgb, var(--alp-accent) 72%, transparent);
+  --color-primary-alpha-400: color-mix(in srgb, var(--alp-accent) 60%, transparent);
+  --color-primary-alpha-500: color-mix(in srgb, var(--alp-accent) 48%, transparent);
+  --color-primary-alpha-600: color-mix(in srgb, var(--alp-accent) 36%, transparent);
+  --color-primary-alpha-700: color-mix(in srgb, var(--alp-accent) 24%, transparent);
+  --color-primary-alpha-800: color-mix(in srgb, var(--alp-accent) 14%, transparent);
+  --color-primary-alpha-900: color-mix(in srgb, var(--alp-accent) 8%, transparent);
+
+  --color-primary-dark-100: var(--alp-accent-hover);
+  --color-primary-dark-100-alpha-100: color-mix(in srgb, var(--alp-accent-hover) 92%, transparent);
+  --color-primary-dark-100-alpha-200: color-mix(in srgb, var(--alp-accent-hover) 82%, transparent);
+  --color-primary-dark-100-alpha-300: color-mix(in srgb, var(--alp-accent-hover) 70%, transparent);
+  --color-primary-dark-100-alpha-400: color-mix(in srgb, var(--alp-accent-hover) 58%, transparent);
+  --color-primary-dark-100-alpha-500: color-mix(in srgb, var(--alp-accent-hover) 46%, transparent);
+  --color-primary-dark-100-alpha-600: rgba(0, 0, 0, 0.45);
+  --color-primary-dark-100-alpha-700: var(--alp-accent-soft);
+  --color-primary-dark-100-alpha-800: color-mix(in srgb, var(--alp-accent) 8%, transparent);
+  --color-primary-dark-500-alpha-200: rgba(0, 0, 0, 0.82);
+
+  /* Neutralize ALL primary-light-* tokens so zero blue-indigo tint leaks anywhere */
+  --color-primary-light-100: rgba(0, 0, 0, 0.3);
+  --color-primary-light-100-alpha-100: rgba(0, 0, 0, 0.32);
+  --color-primary-light-100-alpha-200: rgba(0, 0, 0, 0.26);
+  --color-primary-light-100-alpha-400: var(--alp-accent);
+  --color-primary-light-100-alpha-600: rgba(0, 0, 0, 0.14);
+  --color-primary-light-100-alpha-700: rgba(0, 0, 0, 0.1);
+  --color-primary-light-100-alpha-800: rgba(0, 0, 0, 0.08);
+  --color-primary-light-100-alpha-900: rgba(0, 0, 0, 0.04);
+
+  --color-primary-light-200: rgba(0, 0, 0, 0.22);
+  --color-primary-light-200-alpha-700: rgba(0, 0, 0, 0.06);
+  --color-primary-light-200-alpha-800: rgba(0, 0, 0, 0.04);
+  --color-primary-light-200-alpha-900: #ffffff;
+
+  --color-primary-light-300: rgba(0, 0, 0, 0.14);
+  --color-primary-light-300-alpha-600: rgba(0, 0, 0, 0.055);
+  --color-primary-light-300-alpha-700: rgba(0, 0, 0, 0.036);
+  --color-primary-light-300-alpha-800: rgba(0, 0, 0, 0.028);
+  --color-primary-light-300-alpha-900: rgba(0, 0, 0, 0.022);
+
+  --color-primary-light-400: rgba(0, 0, 0, 0.1);
+  --color-primary-light-400-alpha-700: rgba(0, 0, 0, 0.032);
+  --color-primary-light-400-alpha-800: rgba(0, 0, 0, 0.025);
+  --color-primary-light-400-alpha-900: rgba(0, 0, 0, 0.02);
+
+  --color-primary-light-500: #ededf0;
+  --color-primary-light-500-alpha-900: rgba(0, 0, 0, 0.03);
+  --color-primary-light-600: #f3f3f6;
+  --color-primary-light-600-alpha-100: rgba(255, 255, 255, 0.96);
+  --color-primary-light-700: #f6f6f9;
+  --color-primary-light-800: #f9f9fb;
+  --color-primary-light-900: #fbfbfd;
+  --color-primary-light-900-alpha-900: rgba(255, 255, 255, 0.95);
+  --color-primary-light-1000: #ffffff;
+  --color-primary-light-1000-alpha-100: rgba(255, 255, 255, 0.96);
+  --color-primary-light-1000-alpha-200: rgba(255, 255, 255, 0.9);
+
+  --color-badge-primary: var(--alp-accent);
+  --color-badge-secondary: var(--alp-accent);
+  --color-font-error: #ff3b30;
+
+  --color-font: rgba(0, 0, 0, 0.88);
+  --color-font-label: rgba(0, 0, 0, 0.56);
+  --color-nav-font: rgba(0, 0, 0, 0.86);
+  --color-primary-font: rgba(0, 0, 0, 0.86);
+  --color-primary-font-hover: var(--alp-accent);
+  --color-primary-font-active: var(--alp-accent);
+
+  --color-button-font: rgba(0, 0, 0, 0.82);
+  --color-button-font-selected: var(--alp-accent);
+  --color-button-background: rgba(0, 0, 0, 0.042);
+  --color-button-background-hover: rgba(0, 0, 0, 0.078);
+  --color-button-background-selected: var(--alp-accent-soft);
+  --color-button-background-active: var(--alp-accent-soft-hover);
+
+  --color-primary-background: #ffffff;
+  --color-primary-background-hover: rgba(0, 0, 0, 0.038);
+  --color-primary-background-selected: var(--alp-accent-soft);
+  --color-primary-background-active: var(--alp-accent-soft-hover);
+
+  --color-border: rgba(0, 0, 0, 0.07);
+  --color-app-background: #ffffff;
+  --color-main-background: #ffffff;
+  --color-content-background: #ffffff;
 }
 
+/* Dark Mode — macOS Dark Appearance OR user choosing Dark Theme in Settings */
 @media (prefers-color-scheme: dark) {
   :root {
-    --alp-sidebar-bg: rgba(30, 30, 32, 0.45);
-    --alp-sidebar-hover: rgba(255, 255, 255, 0.07);
-    --alp-sidebar-active: rgba(255, 255, 255, 0.13);
-    --alp-surface-main: #1e1e1f;
-    --alp-surface-topbar: rgba(30, 30, 31, 0.82);
-    --alp-surface-playbar: rgba(38, 38, 42, 0.84);
-    --alp-surface-input: rgba(255, 255, 255, 0.08);
-    --alp-border-subtle: rgba(255, 255, 255, 0.09);
+    --alp-accent: var(--alp-user-accent, #ff455f);
+    --alp-accent-hover: color-mix(in srgb, var(--alp-accent) 88%, #ffffff);
+    --alp-accent-soft: color-mix(in srgb, var(--alp-accent) 16%, transparent);
+    --alp-accent-soft-hover: color-mix(in srgb, var(--alp-accent) 24%, transparent);
+    --alp-accent-ring: color-mix(in srgb, var(--alp-accent) 34%, transparent);
+
+    --alp-sidebar-bg: rgba(24, 24, 26, 0.42);
+    --alp-sidebar-hover: rgba(255, 255, 255, 0.065);
+    --alp-sidebar-active: rgba(255, 255, 255, 0.12);
+    --alp-surface-main: #1c1c1e;
+    --alp-surface-canvas: #18181a;
+    --alp-surface-card: rgba(255, 255, 255, 0.045);
+    --alp-surface-card-hover: rgba(255, 255, 255, 0.078);
+    --alp-surface-subtle: rgba(255, 255, 255, 0.052);
+    --alp-surface-topbar: rgba(28, 28, 30, 0.82);
+    --alp-surface-playbar: rgba(36, 36, 40, 0.86);
+    --alp-surface-popover: rgba(40, 40, 44, 0.95);
+    --alp-surface-input: rgba(255, 255, 255, 0.068);
+
+    --alp-border-subtle: rgba(255, 255, 255, 0.085);
+    --alp-border-card: rgba(255, 255, 255, 0.08);
     --alp-border-playbar: rgba(255, 255, 255, 0.12);
+    --alp-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
+    --alp-shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.34);
     --alp-shadow-playbar: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.28);
 
     --alp-text-primary: rgba(255, 255, 255, 0.92);
     --alp-text-secondary: rgba(255, 255, 255, 0.62);
-    --alp-text-tertiary: rgba(255, 255, 255, 0.4);
-  }
+    --alp-text-tertiary: rgba(255, 255, 255, 0.42);
 
-  /* Bridge Any-Listen legacy theme tokens in macOS Dark Mode so reused
-   * Library / Setting / Extension / Search / PlayDetail & PlayBar icons
-   * always have crisp high-contrast dark-mode readability.
-   */
-  #container.anylisten-custom-root,
-  body {
     --color-1000: rgb(255 255 255);
     --color-950: rgb(245 245 247);
     --color-900: rgb(235 235 239);
@@ -73,70 +209,71 @@
     --color-150: rgb(52 52 58);
     --color-100: rgb(44 44 48);
     --color-050: rgb(36 36 40);
-    --color-000: rgb(30 30 31);
+    --color-000: rgb(28 28 30);
 
-    --color-theme: #ff455f;
-    --color-primary: #ff455f;
-    --color-primary-alpha-100: rgb(255 69 95 / 92%);
-    --color-primary-alpha-200: rgb(255 69 95 / 82%);
-    --color-primary-alpha-300: rgb(255 69 95 / 72%);
-    --color-primary-alpha-400: rgb(255 69 95 / 60%);
-    --color-primary-alpha-500: rgb(255 69 95 / 50%);
-    --color-primary-alpha-600: rgb(255 69 95 / 40%);
-    --color-primary-alpha-700: rgb(255 69 95 / 30%);
-    --color-primary-alpha-800: rgb(255 69 95 / 20%);
-    --color-primary-alpha-900: rgb(255 69 95 / 12%);
+    --color-primary-dark-100-alpha-600: rgba(255, 255, 255, 0.56);
+    --color-primary-dark-500-alpha-200: rgba(255, 255, 255, 0.92);
 
-    --color-primary-dark-100: #ff5c73;
-    --color-primary-dark-100-alpha-100: rgb(255 92 115 / 92%);
-    --color-primary-dark-100-alpha-200: rgb(255 92 115 / 82%);
-    --color-primary-dark-100-alpha-500: rgb(255 92 115 / 50%);
-    --color-primary-dark-500-alpha-200: rgb(255 255 255 / 92%);
+    --color-primary-light-100: rgba(255, 255, 255, 0.36);
+    --color-primary-light-100-alpha-100: rgba(255, 255, 255, 0.42);
+    --color-primary-light-100-alpha-200: rgba(255, 255, 255, 0.34);
+    --color-primary-light-100-alpha-400: var(--alp-accent);
+    --color-primary-light-100-alpha-600: rgba(255, 255, 255, 0.24);
+    --color-primary-light-100-alpha-700: rgba(255, 255, 255, 0.16);
+    --color-primary-light-100-alpha-800: rgba(255, 255, 255, 0.12);
+    --color-primary-light-100-alpha-900: rgba(255, 255, 255, 0.06);
 
-    --color-primary-light-100: rgb(255 255 255 / 36%);
-    --color-primary-light-100-alpha-400: rgb(255 255 255 / 45%);
-    --color-primary-light-100-alpha-600: rgb(255 255 255 / 26%);
-    --color-primary-light-100-alpha-800: rgb(255 255 255 / 14%);
-    --color-primary-light-200: rgb(255 255 255 / 24%);
-    --color-primary-light-200-alpha-700: rgb(255 255 255 / 18%);
+    --color-primary-light-200: rgba(255, 255, 255, 0.24);
+    --color-primary-light-200-alpha-700: rgba(255, 255, 255, 0.14);
+    --color-primary-light-200-alpha-800: rgba(255, 255, 255, 0.09);
+    --color-primary-light-200-alpha-900: rgba(255, 255, 255, 0.045);
+
     --color-primary-light-300: rgb(168 168 178);
-    --color-primary-light-300-alpha-600: rgb(255 255 255 / 16%);
-    --color-primary-light-300-alpha-700: rgb(255 255 255 / 12%);
+    --color-primary-light-300-alpha-600: rgba(255, 255, 255, 0.12);
+    --color-primary-light-300-alpha-700: rgba(255, 255, 255, 0.07);
+    --color-primary-light-300-alpha-800: rgba(255, 255, 255, 0.05);
+    --color-primary-light-300-alpha-900: rgba(255, 255, 255, 0.035);
+
     --color-primary-light-400: rgb(140 140 150);
-    --color-primary-light-400-alpha-700: rgb(255 255 255 / 9%);
-    --color-primary-light-500: rgb(72 72 78);
-    --color-primary-light-600: rgb(60 60 66);
-    --color-primary-light-700: rgb(50 50 56);
-    --color-primary-light-800: rgb(42 42 46);
-    --color-primary-light-900: rgb(36 36 40);
-    --color-primary-light-900-alpha-900: rgb(36 36 40 / 92%);
-    --color-primary-light-1000: #1e1e1f;
-    --color-primary-light-1000-alpha-100: rgb(30 30 31 / 92%);
-    --color-primary-light-1000-alpha-200: rgb(30 30 31 / 84%);
+    --color-primary-light-400-alpha-700: rgba(255, 255, 255, 0.065);
+    --color-primary-light-400-alpha-800: rgba(255, 255, 255, 0.045);
+    --color-primary-light-400-alpha-900: rgba(255, 255, 255, 0.03);
+
+    --color-primary-light-500: rgb(68 68 74);
+    --color-primary-light-500-alpha-900: rgba(255, 255, 255, 0.06);
+    --color-primary-light-600: rgb(56 56 62);
+    --color-primary-light-600-alpha-100: rgba(42, 42, 46, 0.96);
+    --color-primary-light-700: rgb(48 48 54);
+    --color-primary-light-800: rgb(40 40 44);
+    --color-primary-light-900: rgb(34 34 38);
+    --color-primary-light-900-alpha-900: rgba(34, 34, 38, 0.95);
+    --color-primary-light-1000: #1c1c1e;
+    --color-primary-light-1000-alpha-100: rgba(28, 28, 30, 0.94);
+    --color-primary-light-1000-alpha-200: rgba(28, 28, 30, 0.86);
 
     --color-font: rgba(255, 255, 255, 0.9);
-    --color-font-label: rgba(255, 255, 255, 0.58);
+    --color-font-label: rgba(255, 255, 255, 0.6);
     --color-nav-font: rgba(255, 255, 255, 0.9);
     --color-primary-font: rgba(255, 255, 255, 0.9);
-    --color-primary-font-hover: #ff5c73;
-    --color-primary-font-active: #fa2d48;
+    --color-primary-font-hover: var(--alp-accent-hover);
+    --color-primary-font-active: var(--alp-accent);
 
-    --color-button-font: rgba(255, 255, 255, 0.86);
+    --color-button-font: rgba(255, 255, 255, 0.88);
     --color-button-font-selected: #ffffff;
-    --color-button-background: rgba(255, 255, 255, 0.08);
-    --color-button-background-hover: rgba(255, 255, 255, 0.14);
-    --color-button-background-selected: rgba(250, 45, 72, 0.22);
-    --color-button-background-active: rgba(250, 45, 72, 0.3);
+    --color-button-background: rgba(255, 255, 255, 0.075);
+    --color-button-background-hover: rgba(255, 255, 255, 0.13);
+    --color-button-background-selected: var(--alp-accent-soft);
+    --color-button-background-active: var(--alp-accent-soft-hover);
 
-    --color-primary-background: rgba(255, 255, 255, 0.07);
-    --color-primary-background-hover: rgba(255, 255, 255, 0.11);
-    --color-primary-background-selected: rgba(250, 45, 72, 0.18);
-    --color-primary-background-active: rgba(250, 45, 72, 0.26);
+    --color-primary-background: rgba(255, 255, 255, 0.045);
+    --color-primary-background-hover: rgba(255, 255, 255, 0.09);
+    --color-primary-background-selected: var(--alp-accent-soft);
+    --color-primary-background-active: var(--alp-accent-soft-hover);
 
-    --color-border: rgba(255, 255, 255, 0.1);
-    --color-app-background: #1a1a1c;
-    --color-main-background: #1e1e1f;
-    --color-content-background: #1e1e1f;
+    --color-border: rgba(255, 255, 255, 0.09);
+    --color-app-background: #18181a;
+    --color-main-background: #1c1c1e;
+    --color-content-background: #1c1c1e;
   }
 }
 
@@ -161,4 +298,26 @@ html.desktop #root::before {
 html.desktop #container.anylisten-custom-root {
   background: transparent;
   box-shadow: none;
+}
+
+/* 曲库列表内搜索条定位 */
+#view:has(.alp-list-hero) > .search {
+  top: 194px !important;
+  left: 24px !important;
+  width: min(460px, calc(100% - 48px)) !important;
+  border-radius: 12px !important;
+  background: var(--alp-surface-popover) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid var(--alp-border-playbar) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16) !important;
+  z-index: 40;
+}
+
+#view:has(.alp-list-hero) > .search .form input {
+  color: var(--alp-text-primary);
+  padding: 0 10px;
+}
+
+#view:has(.alp-list-hero) > .search .form input::placeholder {
+  color: var(--alp-text-tertiary);
 }

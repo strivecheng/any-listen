@@ -61,9 +61,10 @@ const locales = [
   'sr',
 ]
 
+const displayName = process.env.UI_TARGET === 'custom' ? 'Any Listen Plus' : 'Any Listen'
 const commonMacLanguagesInfoPlistStrings = {
-  CFBundleDisplayName: 'Any Listen',
-  CFBundleName: 'Any Listen',
+  CFBundleDisplayName: displayName,
+  CFBundleName: displayName,
 }
 // const macLanguagesInfoPlistStrings = {
 //   en: {

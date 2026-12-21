@@ -1,0 +1,172 @@
+/* Any-Listen Plus — macOS HIG Secondary & Tertiary Pages Design System
+ * Unifies Setting (App/Extension/Logs/Hotkeys/Backup/WebDAV), Extension, Online
+ * (Search/Songlist/TopSongs + Detail pages), Context Menus, and Modals.
+ */
+
+/* 1. 通用次要页面顶部栏（配新版分段式 Tab.svelte） */
+#view .view-container > .header {
+  padding: 12px 24px 10px !important;
+  border-bottom: 1px solid var(--alp-border-subtle);
+  background: transparent;
+  gap: 12px;
+}
+
+/* 2. 偏好设置页：macOS System Settings 分组列表风格（去掉每个开关单独套厚灰框） */
+#view .settings-title {
+  border-left: 3px solid var(--alp-accent) !important;
+  border-radius: 2px;
+  padding: 2px 10px !important;
+  margin-top: 20px !important;
+  margin-bottom: 10px !important;
+  font-size: 14.5px !important;
+  font-weight: 650;
+  color: var(--alp-text-primary);
+  letter-spacing: -0.01em;
+}
+
+#view .settings-item {
+  padding: 10px 14px !important;
+  margin-bottom: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--alp-border-subtle);
+  box-shadow: none;
+}
+
+#view .settings-item:last-child {
+  border-bottom: none;
+}
+
+#view .settings-item + .settings-item .settings-item-title-container {
+  margin-top: 0 !important;
+}
+
+#view .settings-item-content {
+  margin-left: 4px !important;
+}
+
+/* 设置页右侧主滚动区留出底部悬浮播放条安全间距 */
+#view .settings-view,
+#view .extension-setting-content,
+#view .logs-content {
+  padding-bottom: 96px !important;
+}
+
+/* 3. 偏好设置 — 快捷键行、键位胶囊与 WebDAV 多行文本域 */
+#view .hotkey-item,
+#view .hotkey-list .list-item {
+  background: var(--alp-surface-card) !important;
+  border: 1px solid var(--alp-border-card) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--alp-shadow-card);
+}
+
+#view .hotkey-key,
+#view kbd {
+  background: var(--alp-surface-subtle) !important;
+  color: var(--alp-text-primary) !important;
+  border: 1px solid var(--alp-border-subtle) !important;
+  border-radius: 6px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+/* 4. 偏好设置 — 运行日志（等宽字体中性卡片，修复深色模式 .log-main 偏亮灰） */
+#view .log-container {
+  background: transparent !important;
+  border: none !important;
+  gap: 10px;
+}
+
+#view .log-main,
+#view .logs-view,
+#view .log-list {
+  background: var(--alp-surface-card) !important;
+  border: 1px solid var(--alp-border-card);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--alp-text-primary);
+}
+
+/* 5. 通用表单控件、下拉框、文本域与按钮（macOS 原生质感） */
+#view .btn:not(.link) {
+  border-radius: 8px !important;
+  font-weight: 550;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+#view input:not([type='checkbox']):not([type='radio']):not(.alp-cmd-input),
+#view textarea,
+#view select {
+  border-radius: 8px !important;
+  background: var(--alp-surface-card);
+  color: var(--alp-text-primary);
+  border: 1px solid var(--alp-border-card);
+  transition:
+    border-color 130ms ease,
+    box-shadow 130ms ease;
+}
+
+#view input:not([type='checkbox']):not([type='radio']):not(.alp-cmd-input):focus,
+#view textarea:focus,
+#view select:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--alp-accent) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--alp-accent-ring);
+}
+
+/* 6. 在线资源三级页（歌单广场 / 排行榜 / 详情页）轻盈卡片与安全底部间距 */
+#view .songlist-list,
+#view .top-songs-list {
+  padding-bottom: 96px;
+}
+
+#view .songlist-list .list-item,
+#view .top-songs-list .list-item {
+  border-radius: 12px;
+  background: var(--alp-surface-card);
+  border: 1px solid var(--alp-border-card);
+  box-shadow: var(--alp-shadow-card);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+#view .songlist-list .list-item:hover,
+#view .top-songs-list .list-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--alp-shadow-card-hover);
+}
+
+/* 7. 全局毛玻璃弹出层、右键菜单（Menu.svelte）与表单弹窗（listEditModal / EditModal） */
+.popup-content,
+.dialog-content,
+.modal-content,
+.context-menu {
+  background: var(--alp-surface-popover) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid var(--alp-border-playbar) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* 8. 自定义滚动条轻盈化 */
+#view ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#view ::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.22);
+  border-radius: 99px;
+}
+
+#view ::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.38);
+}

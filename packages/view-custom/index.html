@@ -1,8 +1,7 @@
 <!doctype html>
 <html style="background-color: transparent">
   <head>
-    <title>Any Listen</title>
-    <!-- <meta name="theme-color" content="#fff" /> -->
+    <title>Any Listen Plus</title>
   </head>
   <body id="body" style="background-color: transparent">
     <div id="root" style="display: none"></div>
@@ -17,35 +16,59 @@
           document.documentElement.setAttribute('lang', formatLang(lang))
         }
         window.setLang()
-        // let scrollbarWidth
-        // const initScrollbarWidth = () => {
-        //   let scrollDiv = document.createElement('div')
-        //   scrollDiv.style.cssText = `position:absolute;top:-9999px;width:30px;height:30px;overflow:scroll;`
-        //   document.body.appendChild(scrollDiv)
-        //   scrollbarWidth = scrollDiv.offsetWidth - scrollDiv.clientWidth
-        //   window.scrollbarWidth = scrollbarWidth
-        //   document.body.removeChild(scrollDiv)
-        //   scrollDiv = null
-        //   document.documentElement.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
-        //   document.documentElement.style.setProperty('--scrollbar-width-negative', `${-scrollbarWidth}px`)
-        // }
-        // initScrollbarWidth()
-        // if (scrollbarWidth) {
-        //   let currentZoom = window.devicePixelRatio
-        //   window.addEventListener('resize', () => {
-        //     if (currentZoom == window.devicePixelRatio) return
-        //     currentZoom = window.devicePixelRatio
-        //     initScrollbarWidth()
-        //   })
-        // }
+
+        const parseRgb = (val) => {
+          if (!val || typeof val !== 'string') return null
+          const v = val.trim()
+          const rgbMatch = v.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i)
+          if (rgbMatch) return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])]
+          const hexMatch = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+          if (hexMatch) {
+            const h = hexMatch[1]
+            if (h.length === 3) {
+              return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)]
+            }
+            return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
+          }
+          return null
+        }
+
+        const isGrayscale = (rgb) => {
+          if (!rgb) return true
+          return Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2]) < 14
+        }
+
+        // Upstream factory default theme ("清热版蓝" ~ #5468ff / rgb(84, 104, 255))
+        // Should NOT hijack Any Listen Plus's default Apple Music Crimson accent.
+        const isLegacyDefaultBlue = (rgb) => {
+          if (!rgb) return false
+          return Math.abs(rgb[0] - 84) <= 18 && Math.abs(rgb[1] - 104) <= 22 && Math.abs(rgb[2] - 255) <= 25
+        }
+
         window.dom_style = document.createElement('style')
         document.body.appendChild(window.dom_style)
         window.setTheme = (colors) => {
-          window.dom_style.innerText = `:root {${Object.entries(colors)
-            .map(([key, value]) => `${key}:${value};`)
-            .join('')}}`
+          const rawPrimary = colors?.['--color-primary'] || colors?.['--color-theme'] || ''
+          const primaryRgb = parseRgb(rawPrimary)
+          const bgRgb = parseRgb(colors?.['--color-app-background'] || colors?.['--color-000'] || '')
+          const isThemeDark = bgRgb ? bgRgb[0] * 0.299 + bgRgb[1] * 0.587 + bgRgb[2] * 0.114 < 128 : false
 
-          // document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors['--color-primary-light-1000'])
+          if (isThemeDark) {
+            document.documentElement.setAttribute('data-alp-dark', 'true')
+          } else {
+            document.documentElement.removeAttribute('data-alp-dark')
+          }
+
+          // macOS Accent Color model:
+          // - Keep all surfaces & neutral chrome strictly controlled by tokens.css (never let upstream
+          //   paint blue-indigo slabs via --color-primary-light-*-alpha-*).
+          // - Adopt user-selected chromatic themes (e.g. green/rose/orange/purple) as --alp-user-accent,
+          //   while keeping Apple Music Crimson as default for factory default blue or grayscale themes.
+          if (rawPrimary && !isGrayscale(primaryRgb) && !isLegacyDefaultBlue(primaryRgb)) {
+            window.dom_style.innerText = `:root { --alp-user-accent: ${rawPrimary}; }`
+          } else {
+            window.dom_style.innerText = ''
+          }
         }
         //<%- envScript %>
       }

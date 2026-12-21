@@ -3,6 +3,8 @@
   import { LIST_IDS, location, push, query, userListsAll } from '@custom/bridge'
 
   const pageTitle = $derived.by(() => {
+    if ($location === '/' || $location === '/home') return '首页'
+    if ($location === '/stats') return '听歌统计'
     if ($location === '/settings') return '偏好设置'
     if ($location === '/extenstion') return '扩展管理'
     if ($location.startsWith('/online')) return '在线资源'
@@ -41,6 +43,17 @@
     <div class="alp-search-slot">
       <SearchInput />
     </div>
+    <button
+      type="button"
+      class="alp-icon-btn"
+      class:active={$location === '/stats'}
+      title="听歌统计 (⌘2)"
+      onclick={() => void push('/stats')}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <path d="M4 20V12M10 20V6M16 20v-9M22 20V9" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
     <button
       type="button"
       class="alp-icon-btn"

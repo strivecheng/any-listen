@@ -36,26 +36,42 @@ const resolveFileWithExt = (basePath) => {
 }
 
 /**
- * Override-first resolver for `@/`:
- * 1. Check `packages/view-custom/src/<rel>` first.
- * 2. Fallback to `packages/view-main/src/<rel>`.
+ * Override-first resolver for BOTH `@/` and relative imports inside `packages/view-main/src/`:
+ * 1. For `@/<rel>`: check `packages/view-custom/src/<rel>` first, fallback to `packages/view-main/src/<rel>`.
+ * 2. For relative (`./` or `../`) imports from `packages/view-main/src/...`: if the resolved target
+ *    inside `packages/view-main/src/<rel>` has a matching override at `packages/view-custom/src/<rel>`,
+ *    redirect to `view-custom` automatically!
  * Preserves Vite query suffixes such as `?worker`, `?raw`, `?url`.
  */
 const createOverrideAliasPlugin = () => ({
   name: 'view-custom:override-alias',
   enforce: 'pre',
-  resolveId(source) {
-    if (!source.startsWith('@/')) return null
+  resolveId(source, importer) {
     const qIdx = source.indexOf('?')
     const cleanSource = qIdx >= 0 ? source.slice(0, qIdx) : source
     const query = qIdx >= 0 ? source.slice(qIdx) : ''
-    const relPath = cleanSource.slice(2)
 
-    const customMatch = resolveFileWithExt(path.join(viewCustomSrc, relPath))
-    if (customMatch) return customMatch + query
+    if (cleanSource.startsWith('@/')) {
+      const relPath = cleanSource.slice(2)
+      const customMatch = resolveFileWithExt(path.join(viewCustomSrc, relPath))
+      if (customMatch) return customMatch + query
 
-    const mainMatch = resolveFileWithExt(path.join(viewMainSrc, relPath))
-    if (mainMatch) return mainMatch + query
+      const mainMatch = resolveFileWithExt(path.join(viewMainSrc, relPath))
+      if (mainMatch) return mainMatch + query
+      return null
+    }
+
+    if ((cleanSource.startsWith('./') || cleanSource.startsWith('../')) && importer) {
+      const cleanImporter = importer.split('?')[0]
+      if (cleanImporter.startsWith(viewMainSrc + path.sep)) {
+        const resolvedInMain = path.resolve(path.dirname(cleanImporter), cleanSource)
+        if (resolvedInMain.startsWith(viewMainSrc + path.sep)) {
+          const relFromMain = path.relative(viewMainSrc, resolvedInMain)
+          const customMatch = resolveFileWithExt(path.join(viewCustomSrc, relFromMain))
+          if (customMatch) return customMatch + query
+        }
+      }
+    }
 
     return null
   },
@@ -87,7 +103,6 @@ export const buildConfig = (target, port = 9210, ipcScript) => {
     resolve: {
       alias: {
         '@custom': viewCustomSrc,
-        '@': viewMainSrc,
         sortablejs: path.join(projectPath, 'node_modules/sortablejs/modular/sortable.core.esm.js'),
       },
       conditions: [...defaultClientConditions],

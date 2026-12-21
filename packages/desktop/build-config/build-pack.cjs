@@ -5,18 +5,21 @@ const afterPack = require('./build-after-pack.cjs')
 const path = require('node:path')
 
 const rootPath = path.join(__dirname, '../../..')
+const isCustomUI = process.env.UI_TARGET === 'custom'
 
 /**
  * @type {import('electron-builder').Configuration}
  * @see https://www.electron.build/configuration/configuration
  */
 const options = {
-  appId: 'cn.toside.anylisten.desktop',
-  productName: 'any-listen',
+  appId: isCustomUI ? 'cn.toside.anylisten.desktop.plus' : 'cn.toside.anylisten.desktop',
+  productName: isCustomUI ? 'Any Listen Plus' : 'any-listen',
   extraMetadata: {
-    name: 'any-listen',
+    name: isCustomUI ? 'any-listen-plus' : 'any-listen',
     main: 'dist/electron/main.js',
-    description: 'A cross-platform private music playback service',
+    description: isCustomUI
+      ? 'Any Listen Plus — macOS HIG native music player'
+      : 'A cross-platform private music playback service',
     author: {
       name: 'lyswhut',
       email: 'lyswhut@qq.com',
@@ -24,10 +27,15 @@ const options = {
   },
   beforePack,
   afterPack,
-  protocols: {
-    name: 'anylisten-protocol',
-    schemes: ['anylisten'],
-  },
+  protocols: isCustomUI
+    ? {
+        name: 'anylisten-plus-protocol',
+        schemes: ['anylisten-plus'],
+      }
+    : {
+        name: 'anylisten-protocol',
+        schemes: ['anylisten'],
+      },
   directories: {
     buildResources: './resources',
     output: path.join(rootPath, 'build'),
@@ -50,13 +58,15 @@ const options = {
     smartUnpack: false,
   },
   extraResources: ['./licenses'],
-  publish: [
-    {
-      provider: 'github',
-      owner: 'any-listen',
-      repo: 'any-listen-desktop',
-    },
-  ],
+  publish: isCustomUI
+    ? []
+    : [
+        {
+          provider: 'github',
+          owner: 'any-listen',
+          repo: 'any-listen-desktop',
+        },
+      ],
 }
 /**
  * @type {import('electron-builder').Configuration}
@@ -157,7 +167,7 @@ const macOptions = {
         path: '/Applications',
       },
     ],
-    title: 'Any Listen v${version}',
+    title: isCustomUI ? 'Any Listen Plus v${version}' : 'Any Listen v${version}',
   },
 }
 
@@ -286,7 +296,7 @@ const createTarget = {
       switch (packageType) {
         case 'dmg':
           macOptions.artifactName = `\${productName}-\${version}-mac_\${arch}.\${ext}`
-          buildOptions.push('dmg', 'zip')
+          buildOptions.push(...(isCustomUI ? ['dmg'] : ['dmg', 'zip']))
           break
         default:
           throw new Error(`Unknown package type: ${packageType}`)

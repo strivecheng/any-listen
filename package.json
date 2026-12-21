@@ -12,6 +12,7 @@
     "dev": "pnpm dev:desktop",
     "dev:custom": "UI_TARGET=custom pnpm dev:desktop",
     "dev:desktop": "pnpm -F @shared/scripts dev:desktop",
+    "pack:custom:mac:arm64": "UI_TARGET=custom pnpm -F @shared/scripts build:desktop && UI_TARGET=custom pnpm -F desktop pack:mac:dmg:arm64",
     "dev:web": "pnpm -F @shared/scripts dev:web",
     "pi": "pnpm -F @shared/scripts postinstall",
     "pub": "pnpm -F @shared/publish pub --commit",

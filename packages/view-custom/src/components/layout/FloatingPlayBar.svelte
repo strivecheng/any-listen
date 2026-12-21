@@ -253,7 +253,7 @@
     border: none;
     border-radius: 50%;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(250, 45, 72, 0.34);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--alp-accent) 34%, transparent);
     transition:
       transform 110ms ease,
       background-color 110ms ease;

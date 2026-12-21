@@ -49,24 +49,20 @@
     menu?.show(item, pos)
   }
 
-  const focusHeaderSearch = () => {
-    const input = document.querySelector<HTMLInputElement>('.alp-topbar input, .search-input input, input[type="search"]')
-    if (input) {
-      input.focus()
-      input.select()
-    } else {
-      void push('/list')
-    }
+  const openCommandPalette = () => {
+    window.dispatchEvent(new CustomEvent('alp:open-command-palette'))
   }
+
+  const isHome = $derived($location === '/' || $location === '/home')
 </script>
 
 <aside class="alp-sidebar">
   <!-- macOS 红绿灯安全区 & 窗口拖拽区 -->
   <div class="alp-traffic-safe drag-no-any-modal"></div>
 
-  <!-- 紧凑搜索入口 -->
+  <!-- 紧凑搜索入口（⌘K 全局命令面板） -->
   <div class="alp-search-wrap no-drag">
-    <button type="button" class="alp-search-btn" onclick={focusHeaderSearch}>
+    <button type="button" class="alp-search-btn" onclick={openCommandPalette}>
       <svg class="alp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" stroke-linecap="round" />
@@ -78,6 +74,23 @@
 
   <!-- 侧栏滚动导航区（第一版纯净 macOS 样式） -->
   <nav class="alp-nav-scroll no-drag" aria-label="主导航">
+    <!-- 精选（主题色图标） -->
+    <div class="alp-group">
+      <div class="alp-group-title">精选</div>
+      <button type="button" class="alp-item" class:active={isHome} onclick={() => void push('/')}>
+        <svg class="alp-icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke-linejoin="round" />
+        </svg>
+        <span class="alp-label">首页</span>
+      </button>
+      <button type="button" class="alp-item" class:active={isRoute('/stats')} onclick={() => void push('/stats')}>
+        <svg class="alp-icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M4 20V12M10 20V6M16 20v-9M22 20V9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="alp-label">听歌统计</span>
+      </button>
+    </div>
+
     <!-- 资料库（主题色图标） -->
     <div class="alp-group">
       <div class="alp-group-title">资料库</div>

@@ -6,6 +6,7 @@ import 'virtual:svg-icons-register'
 
 import '@/app.less'
 import '@custom/styles/tokens.css'
+import '@custom/styles/secondary-pages.css'
 import { initNotify } from '@/components/apis/notify'
 import { initTooltips } from '@/components/apis/tooltips/global'
 import { connectIPC, registerModules } from '@/modules'
