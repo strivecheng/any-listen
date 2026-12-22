@@ -1,13 +1,21 @@
 <!--- @lang: en-us -->
 
+### Improved
+
+- Improved the song matching mechanism.
+
 ### Fixed
 
-- Fixed an issue where the **Automatic Updates** option was not disabled on systems that do not support automatic updates ([#585](https://github.com/any-listen/any-listen/issues/585)).
+- Fixed an issue where requests may fail due to duplicate request headers.
 
 ---
 
 <!--- @lang: zh-cn -->
 
+### 优化
+
+- 优化歌曲匹配机制。
+
 ### 修复
 
-- 修复在不支持自动更新的系统上，**「自动更新」**选项未被禁用的问题（[#585](https://github.com/any-listen/any-listen/issues/585)）。
+- 修复请求可能由于重复的请求头导致请求失败的问题。

@@ -3,12 +3,12 @@ import http from 'node:http'
 
 import { logs } from '@any-listen/app/modules/logs'
 import { initProxyServer as initProxyServerState, proxyRequest } from '@any-listen/app/modules/proxyServer'
-import { PROXY_SERVER_PATH } from '@any-listen/common/constants'
+import { API_PREFIX, PROXY_SERVER_PATH } from '@any-listen/common/constants'
 
 import { appState } from '@/app'
 
 let DEFAULT_PORT = 19500
-const PROXY_PATH_PREFIX = `${PROXY_SERVER_PATH}/`
+const PROXY_PATH_PREFIX = `${API_PREFIX}${PROXY_SERVER_PATH}/`
 const createProxyServer = async () => {
   const server = http.createServer(async (req, res) => {
     try {
@@ -101,5 +101,5 @@ export const initProxyServer = async () => {
     dns.setDefaultResultOrder(defaultResultOrder)
   })
   console.log('Proxy server running at', proxyHost)
-  void initProxyServerState(proxyHost, PROXY_SERVER_PATH, appState.cacheDataPath)
+  void initProxyServerState(proxyHost, `${API_PREFIX}${PROXY_SERVER_PATH}`, appState.cacheDataPath)
 }

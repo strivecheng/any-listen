@@ -54,12 +54,13 @@ export const getListsCover = async (
     musicInfo: AnyListen.Music.MusicInfo
     listId: string
     isRefresh?: boolean
-  }) => Promise<{ url: string | null | undefined }>
+  }) => Promise<{ url: string | null | undefined }>,
+  isRefresh?: boolean
 ): Promise<Record<string, string | undefined | null>> => {
   const emptyCoverListIds: string[] = []
   const covers: Record<string, string | undefined | null> = {}
   for (const id of ids) {
-    if (cacheListCovers.has(id)) {
+    if (!isRefresh && cacheListCovers.has(id)) {
       covers[id] = cacheListCovers.get(id)
       continue
     }
@@ -70,7 +71,7 @@ export const getListsCover = async (
     const coverPromises = listMusics.map<Promise<[string, string | null | undefined]>>(async (musics, index) => {
       const listId = emptyCoverListIds[index]
       if (!musics.length) return [listId, null] as const
-      return getMusicPic({ musicInfo: musics[0], listId })
+      return getMusicPic({ musicInfo: musics[0], listId, isRefresh })
         .then((picInfo) => {
           return [listId, picInfo.url] satisfies [string, string | null | undefined]
         })
