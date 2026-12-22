@@ -448,7 +448,7 @@
 
   .alp-btn-primary {
     padding: 8px 18px;
-    border-radius: 99px;
+    border-radius: 9px;
     border: none;
     background: var(--alp-accent);
     color: #fff;
@@ -460,7 +460,7 @@
 
   .alp-btn-ghost {
     padding: 8px 16px;
-    border-radius: 99px;
+    border-radius: 9px;
     border: 1px solid var(--alp-border-subtle);
     background: transparent;
     color: var(--alp-text-primary);

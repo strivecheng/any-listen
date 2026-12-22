@@ -91,14 +91,13 @@
     z-index: 10;
     flex: none;
     height: var(--alp-topbar-height);
-    padding: 0 18px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    background: var(--alp-surface-topbar);
-    backdrop-filter: blur(20px) saturate(160%);
-    border-bottom: 1px solid var(--alp-border-subtle);
+    background: transparent;
+    border-bottom: 1px solid color-mix(in srgb, var(--alp-border-subtle) 65%, transparent);
   }
 
   .alp-topbar-left {
@@ -111,13 +110,13 @@
   .alp-nav-arrows {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
   }
 
   .alp-page-title {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 650;
     letter-spacing: -0.01em;
     color: var(--alp-text-primary);
     overflow: hidden;
@@ -135,19 +134,67 @@
   .alp-search-slot {
     display: flex;
     align-items: center;
-    max-width: 260px;
+    max-width: 280px;
+
+    /* 网易云风格透明底搜索框 */
+    :global(.search-input) {
+      height: 34px !important;
+    }
+
+    :global(.search-input .content) {
+      background-color: rgba(255, 255, 255, 0.52) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      border-radius: 9px !important;
+      backdrop-filter: blur(12px);
+      box-shadow: none !important;
+    }
+
+    :global(.search-input .content.active) {
+      background-color: var(--alp-surface-popover) !important;
+      border-color: color-mix(in srgb, var(--alp-accent) 45%, transparent) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    :global(.search-input .form) {
+      height: 32px !important;
+    }
+
+    /* 顶栏左侧已有前进/后退导航，隐藏搜索框内多余的左侧 < 返回按钮 */
+    :global(.search-input .form > button:first-child) {
+      display: none !important;
+    }
+
+    :global(.search-input .form input) {
+      color: var(--alp-text-primary) !important;
+      font-size: 13px !important;
+      padding-left: 11px !important;
+    }
+
+    :global(.search-input .form input::placeholder) {
+      color: var(--alp-text-tertiary) !important;
+    }
+
+    :global(.search-input .form button svg) {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  :global([data-alp-theme='dark']) .alp-search-slot :global(.search-input .content) {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.11) !important;
   }
 
   .alp-icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     background: transparent;
     border: none;
-    border-radius: var(--alp-radius-sm);
+    border-radius: 9px;
     color: var(--alp-text-secondary);
     cursor: pointer;
     transition:
@@ -155,8 +202,8 @@
       color 110ms ease;
 
     svg {
-      width: 16px;
-      height: 16px;
+      width: 19px;
+      height: 19px;
     }
 
     &:hover {
@@ -165,8 +212,8 @@
     }
 
     &.active {
-      background: var(--alp-accent-soft);
-      color: var(--alp-accent);
+      background: var(--alp-accent);
+      color: #ffffff;
     }
   }
 </style>

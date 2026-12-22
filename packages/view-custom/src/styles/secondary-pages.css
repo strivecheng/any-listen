@@ -144,8 +144,7 @@
   box-shadow: var(--alp-shadow-card-hover);
 }
 
-/* 7. 全局毛玻璃弹出层、右键菜单（Menu.svelte）与表单弹窗（listEditModal / EditModal） */
-.popup-content,
+/* 7. 全局毛玻璃弹出层与表单弹窗（listEditModal / EditModal；Popup 与 Menu 各自独立定义外层圆角） */
 .dialog-content,
 .modal-content,
 .context-menu {

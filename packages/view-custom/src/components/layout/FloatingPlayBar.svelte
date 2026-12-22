@@ -217,22 +217,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     background: transparent;
     border: none;
-    border-radius: 50%;
+    border-radius: 8px;
     color: var(--alp-text-primary);
     cursor: pointer;
-    opacity: 0.82;
+    opacity: 0.85;
     transition:
       opacity 110ms ease,
       background-color 110ms ease;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 21px;
+      height: 21px;
     }
 
     &:hover {
@@ -245,8 +245,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     background: var(--alp-accent);
     color: #fff;
@@ -259,8 +259,8 @@
       background-color 110ms ease;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
     }
 
     &:hover {

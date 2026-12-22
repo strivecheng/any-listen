@@ -3,6 +3,8 @@
   import type { ListInfo } from '@/components/common/MusicList/type'
   import Image from '@/components/base/Image.svelte'
   import Dropdown from '@/components/material/Dropdown.svelte'
+  import { LIST_IDS, musicInfo, setAmbientCover } from '@custom/bridge'
+  import ImportPlaylistModal from '@custom/components/ui/ImportPlaylistModal.svelte'
 
   let {
     source,
@@ -40,6 +42,8 @@
     onsort: () => void
   } = $props()
 
+  let showImportModal = $state(false)
+
   const typeBadge = $derived.by(() => {
     if (listinfo.type === 'local') return '本地曲库'
     if (listinfo.type === 'remote') return 'NAS / 远程曲库'
@@ -49,6 +53,13 @@
   })
 
   const heroCover = $derived(listinfo.pic || firstCover || undefined)
+  const isLoveList = $derived(listinfo.id === LIST_IDS.LOVE)
+
+  // 优先跟随当前正在播放的歌曲封面；仅在没有正在播放封面时，回退取歌单主图封面
+  $effect(() => {
+    if ($musicInfo.pic) return
+    setAmbientCover(heroCover ?? null)
+  })
 </script>
 
 <div class="alp-list-hero">
@@ -89,14 +100,14 @@
 
     <div class="alp-hero-actions">
       <div class="alp-hero-primary">
-        <button type="button" class="alp-pill-primary" disabled={!musiccount || disabled} onclick={onplay}>
+        <button type="button" class="alp-btn-primary" disabled={!musiccount || disabled} onclick={onplay}>
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M7.5 5.2v13.6L18.5 12 7.5 5.2Z" />
           </svg>
           <span>{$t('play_all')}</span>
         </button>
-        <button type="button" class="alp-pill-secondary" disabled={!musiccount || disabled} onclick={onplayrandom}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="alp-btn-secondary" disabled={!musiccount || disabled} onclick={onplayrandom}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17.2 5.6 19.6 8 17.2 10.4" />
             <path d="M17.2 13.6 19.6 16 17.2 18.4" />
             <path d="M4.5 8h2.6c1.5 0 2.6.8 3.6 2.1l2.6 3.8c1 1.3 2.1 2.1 3.6 2.1h2.5" />
@@ -105,9 +116,25 @@
           <span>{$t('play_random')}</span>
         </button>
 
+        {#if isLoveList}
+          <button
+            type="button"
+            class="alp-btn-secondary"
+            onclick={() => {
+              showImportModal = true
+            }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4" />
+              <path d="M4 17v1.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V17" />
+            </svg>
+            <span>导入歌单</span>
+          </button>
+        {/if}
+
         {#if source !== 'local' && saveable}
-          <button type="button" class="alp-pill-secondary" {disabled} onclick={onsave}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <button type="button" class="alp-btn-secondary" {disabled} onclick={onsave}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M12 5v14M5 12h14" stroke-linecap="round" />
             </svg>
             <span>{$t('save_list')}</span>
@@ -127,9 +154,9 @@
             {#snippet trigger()}
               <span class="alp-tool-btn" title={$t('btn_more')}>
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="6" cy="12" r="1.5" />
-                  <circle cx="12" cy="12" r="1.5" />
-                  <circle cx="18" cy="12" r="1.5" />
+                  <circle cx="6" cy="12" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="18" cy="12" r="1.6" />
                 </svg>
               </span>
             {/snippet}
@@ -146,7 +173,7 @@
           title={finding ? $t('find_music_exit') : $t('find_music')}
           aria-label={finding ? $t('find_music_exit') : $t('find_music')}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
           </svg>
@@ -159,7 +186,7 @@
           title={multimode ? $t('batch_select_exit') : $t('batch_select')}
           aria-label={multimode ? $t('batch_select_exit') : $t('batch_select')}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
             <path d="M9 6h11M9 12h11M9 18h11" stroke-linecap="round" />
             <path d="m4 6 1.5 1.5L7 5M4 12l1.5 1.5L7 11M4 18l1.5 1.5L7 17" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -173,7 +200,7 @@
             title={$t('duplicate_music')}
             aria-label={$t('duplicate_music')}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <rect x="8" y="8" width="12" height="12" rx="2.5" />
               <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" stroke-linecap="round" />
             </svg>
@@ -186,7 +213,7 @@
             title={$t('sort_music')}
             aria-label={$t('sort_music')}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
               <path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
@@ -196,6 +223,10 @@
   </div>
 </div>
 
+{#if isLoveList}
+  <ImportPlaylistModal bind:visible={showImportModal} />
+{/if}
+
 <style lang="less">
   .alp-list-hero {
     display: flex;
@@ -204,14 +235,14 @@
     gap: 22px;
     padding: 20px 26px 18px;
     border-bottom: 1px solid var(--alp-border-subtle);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--alp-accent) 5%, transparent) 0%, transparent 100%);
+    background: transparent;
   }
 
   .alp-hero-cover {
     flex: none;
     width: 148px;
     height: 148px;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
     background: var(--alp-surface-card);
     border: 1px solid var(--alp-border-card);
@@ -242,7 +273,7 @@
     font-size: 11px;
     font-weight: 650;
     padding: 2px 8px;
-    border-radius: 99px;
+    border-radius: 6px;
     color: var(--alp-accent);
     background: var(--alp-accent-soft);
   }
@@ -278,9 +309,9 @@
     font-variant-numeric: tabular-nums;
 
     svg {
-      width: 14px;
-      height: 14px;
-      opacity: 0.78;
+      width: 15px;
+      height: 15px;
+      opacity: 0.8;
     }
   }
 
@@ -297,19 +328,19 @@
   .alp-hero-tools {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
   }
 
-  .alp-pill-primary,
-  .alp-pill-secondary {
+  .alp-btn-primary,
+  .alp-btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 34px;
+    gap: 7px;
+    height: 36px;
     padding: 0 16px;
-    border-radius: 99px;
+    border-radius: 9px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -318,8 +349,8 @@
       opacity 120ms ease;
 
     svg {
-      width: 15px;
-      height: 15px;
+      width: 18px;
+      height: 18px;
       flex: none;
     }
 
@@ -329,17 +360,18 @@
     }
   }
 
-  .alp-pill-primary {
+  .alp-btn-primary {
     border: none;
     background: var(--alp-accent);
     color: #fff;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--alp-accent) 26%, transparent);
 
     &:hover:not(:disabled) {
       background: var(--alp-accent-hover);
     }
   }
 
-  .alp-pill-secondary {
+  .alp-btn-secondary {
     border: 1px solid var(--alp-border-card);
     background: var(--alp-surface-card);
     box-shadow: var(--alp-shadow-card);
@@ -355,10 +387,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 1px solid var(--alp-border-card);
     background: var(--alp-surface-card);
     box-shadow: var(--alp-shadow-card);
@@ -370,8 +402,8 @@
       box-shadow 120ms ease;
 
     svg {
-      width: 15px;
-      height: 15px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover:not(:disabled) {
@@ -381,9 +413,9 @@
     }
 
     &.active {
-      background: var(--alp-accent-soft);
+      background: var(--alp-accent);
       border-color: transparent;
-      color: var(--alp-accent);
+      color: #ffffff;
       box-shadow: none;
     }
 

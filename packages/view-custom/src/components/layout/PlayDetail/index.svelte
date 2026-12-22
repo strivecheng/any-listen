@@ -165,16 +165,47 @@
       </div>
     </header>
 
-    <!-- 中央双栏舞台：左黑胶/封面 + 右逐行歌词 -->
+    <!-- 中央双栏舞台：左黑胶唱机/封面 + 右歌曲信息与逐行歌词 -->
     <main class="alp-pd-stage">
       <section class="alp-pd-left">
-        <div class="alp-pd-artwork-stage" class:vinyl-active={vinylMode}>
-          {#if vinylMode}
-            <div class="alp-pd-vinyl" class:spinning={$playing}>
-              <div class="alp-pd-vinyl-grooves"></div>
-              <div class="alp-pd-vinyl-center"></div>
+        {#if vinylMode}
+          <!-- 网易云风格黑胶唱机：唱针 + 纹理唱片 + 居中圆形专辑封面 -->
+          <div class="alp-turntable">
+            <div class="alp-tonearm" class:engaged={$playing} aria-hidden="true">
+              <svg viewBox="0 0 180 120" fill="none">
+                <!-- Pivot outer ring & hub -->
+                <circle cx="24" cy="24" r="15" fill="rgba(255,255,255,0.14)" />
+                <circle cx="24" cy="24" r="9.5" fill="#f2f2f5" />
+                <circle cx="24" cy="24" r="4.5" fill="#9a9aa4" />
+                <!-- Curved arm shaft -->
+                <path
+                  d="M27 28 L88 86 Q95 92 104 94 L142 100"
+                  stroke="#f4f4f7"
+                  stroke-width="5.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <!-- Cartridge head -->
+                <rect x="136" y="93" width="24" height="14" rx="3.5" transform="rotate(9 148 100)" fill="#ffffff" />
+                <rect x="155" y="96" width="8" height="10" rx="2" transform="rotate(9 159 101)" fill="#d4d4dc" />
+              </svg>
             </div>
-          {/if}
+
+            <div class="alp-platter-halo">
+              <div class="alp-platter-disc" class:spinning={$playing}>
+                <div class="alp-platter-grooves"></div>
+                <div class="alp-platter-sheen"></div>
+                <div class="alp-platter-art">
+                  {#if $musicInfo.pic}
+                    <Image decoding="auto" loading="eager" src={$musicInfo.pic} />
+                  {:else}
+                    <div class="alp-pd-cover-fallback">♪</div>
+                  {/if}
+                </div>
+              </div>
+            </div>
+          </div>
+        {:else}
           <div class="alp-pd-cover" class:playing={$playing}>
             {#if $musicInfo.pic}
               <Image decoding="auto" loading="eager" src={$musicInfo.pic} />
@@ -182,26 +213,27 @@
               <div class="alp-pd-cover-fallback">♪</div>
             {/if}
           </div>
-        </div>
-
-        <div class="alp-pd-meta">
-          <h2 class="alp-pd-title" title={$musicInfo.name}>{$musicInfo.name || '未在播放'}</h2>
-          <p class="alp-pd-subtitle" title={`${$musicInfo.singer || ''}${$musicInfo.album ? ` · ${$musicInfo.album}` : ''}`}>
-            <span>{$musicInfo.singer || '未知歌手'}</span>
-            {#if $musicInfo.album}
-              <span class="alp-pd-dot">·</span>
-              <span>{$musicInfo.album}</span>
-            {/if}
-          </p>
-        </div>
+        {/if}
       </section>
 
       <section class="alp-pd-right">
-        <RightLyric {introend} />
+        <div class="alp-pd-song-head">
+          <h2 class="alp-pd-title" title={$musicInfo.name}>{$musicInfo.name || '未在播放'}</h2>
+          <p class="alp-pd-subtitle" title={`${$musicInfo.album || ''} ${$musicInfo.singer || ''}`}>
+            {#if $musicInfo.album}
+              <span>专辑：{$musicInfo.album}</span>
+              <span class="alp-pd-sep">·</span>
+            {/if}
+            <span>歌手：{$musicInfo.singer || '未知歌手'}</span>
+          </p>
+        </div>
+        <div class="alp-pd-lyric-wrap">
+          <RightLyric {introend} />
+        </div>
       </section>
     </main>
 
-    <!-- 底部悬浮毛玻璃控制甲板（100% 复用上游 Footer 控制与进度条） -->
+    <!-- 底部悬浮毛玻璃控制甲板 -->
     <div class="alp-pd-footer-wrap">
       <div class="alp-pd-footer-glass">
         <Footer {introend} />
@@ -221,10 +253,9 @@
     height: 100%;
     contain: strict;
     overflow: hidden;
-    background: #101014;
+    background: #121218;
     color: rgba(255, 255, 255, 0.94);
 
-    /* 在沉浸深色画布内同时覆写 --alp-* 与上游 --color-* 变量，确保浅色系统下左右控制按钮均清晰明亮 */
     --alp-text-primary: rgba(255, 255, 255, 0.94);
     --alp-text-secondary: rgba(255, 255, 255, 0.78);
     --alp-text-tertiary: rgba(255, 255, 255, 0.52);
@@ -272,7 +303,7 @@
     inset: -12%;
     background-position: center;
     background-size: cover;
-    filter: blur(68px) saturate(185%) brightness(0.5);
+    filter: blur(72px) saturate(175%) brightness(0.42);
     transform: scale(1.12);
     opacity: 0.92;
     transition: background-image 500ms ease;
@@ -282,14 +313,14 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 24% 42%, rgba(250, 45, 72, 0.22), transparent 55%),
-      radial-gradient(circle at 78% 68%, rgba(10, 132, 255, 0.16), transparent 58%);
+      radial-gradient(circle at 26% 48%, color-mix(in srgb, var(--alp-accent) 18%, transparent), transparent 56%),
+      radial-gradient(circle at 76% 66%, rgba(80, 90, 220, 0.14), transparent 58%);
   }
 
   .alp-pd-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(12, 12, 16, 0.42) 0%, rgba(12, 12, 16, 0.28) 45%, rgba(10, 10, 14, 0.72) 100%);
+    background: linear-gradient(180deg, rgba(14, 14, 20, 0.48) 0%, rgba(14, 14, 20, 0.32) 48%, rgba(10, 10, 16, 0.78) 100%);
   }
 
   .alp-pd-header {
@@ -312,7 +343,7 @@
   .alp-pd-mode-switch {
     display: inline-flex;
     padding: 3px;
-    border-radius: 99px;
+    border-radius: 9px;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(18px);
@@ -324,10 +355,10 @@
     background: transparent;
     color: rgba(255, 255, 255, 0.68);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 550;
     padding: 4px 12px;
-    border-radius: 99px;
+    border-radius: 7px;
     cursor: pointer;
     transition:
       background-color 140ms ease,
@@ -343,10 +374,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.9);
@@ -355,8 +386,8 @@
     transition: background-color 140ms ease;
 
     svg {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {
@@ -370,9 +401,9 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.15fr);
-    gap: 24px;
-    padding: 8px 44px 12px;
+    grid-template-columns: minmax(340px, 0.96fr) minmax(380px, 1.14fr);
+    gap: 32px;
+    padding: 6px 48px 12px;
     align-items: center;
   }
 
@@ -381,58 +412,119 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 24px;
     min-width: 0;
   }
 
-  .alp-pd-artwork-stage {
+  /* 网易云风格黑胶唱机 */
+  .alp-turntable {
     position: relative;
-    width: 288px;
-    height: 288px;
+    width: 344px;
+    height: 396px;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    transition: width 260ms ease;
+  }
 
-    &.vinyl-active {
-      width: 356px;
-      justify-content: flex-start;
+  .alp-tonearm {
+    position: absolute;
+    top: 4px;
+    left: 148px;
+    width: 168px;
+    height: 112px;
+    z-index: 4;
+    transform-origin: 22px 22px;
+    transform: rotate(-28deg);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    pointer-events: none;
+
+    &.engaged {
+      transform: rotate(0deg);
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
     }
   }
 
-  .alp-pd-vinyl {
-    position: absolute;
-    right: 0;
-    width: 266px;
-    height: 266px;
+  .alp-platter-halo {
+    width: 326px;
+    height: 326px;
     border-radius: 50%;
-    background: radial-gradient(circle at center, #252529 0 22%, #111114 23% 100%);
-    box-shadow:
-      0 20px 44px rgba(0, 0, 0, 0.55),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    padding: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .alp-platter-disc {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #18181b 0 42%, #0c0c0e 43% 96%, #232329 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 255, 255, 0.07),
+      0 10px 30px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: alp-pd-spin 22s linear infinite;
+    animation-play-state: paused;
 
     &.spinning {
-      animation: alp-pd-spin 16s linear infinite;
+      animation-play-state: running;
     }
   }
 
-  .alp-pd-vinyl-grooves {
+  .alp-platter-grooves {
     position: absolute;
-    inset: 18px;
+    inset: 10px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.02);
+    background: repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none;
   }
 
-  .alp-pd-vinyl-center {
-    width: 68px;
-    height: 68px;
+  .alp-platter-sheen {
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #fa2d48, #d61f38);
-    box-shadow: inset 0 0 0 14px rgba(0, 0, 0, 0.25);
+    background: conic-gradient(
+      from 30deg,
+      transparent 0deg 65deg,
+      rgba(255, 255, 255, 0.08) 85deg,
+      transparent 108deg 245deg,
+      rgba(255, 255, 255, 0.07) 265deg,
+      transparent 288deg 360deg
+    );
+    pointer-events: none;
+  }
+
+  .alp-platter-art {
+    position: relative;
+    z-index: 2;
+    width: 194px;
+    height: 194px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 5px solid #141418;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+
+    :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   }
 
   @keyframes alp-pd-spin {
@@ -447,9 +539,9 @@
   .alp-pd-cover {
     position: relative;
     z-index: 2;
-    width: 288px;
-    height: 288px;
-    border-radius: 20px;
+    width: 304px;
+    height: 304px;
+    border-radius: 18px;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -482,9 +574,18 @@
     background: linear-gradient(135deg, rgba(250, 45, 72, 0.35), rgba(10, 132, 255, 0.2));
   }
 
-  .alp-pd-meta {
-    max-width: 360px;
-    text-align: center;
+  .alp-pd-right {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 12px;
+  }
+
+  .alp-pd-song-head {
+    flex: none;
+    padding: 0 8px 14px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -492,10 +593,10 @@
 
   .alp-pd-title {
     margin: 0;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: #ffffff;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -504,22 +605,21 @@
   .alp-pd-subtitle {
     margin: 0;
     font-size: 13.5px;
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.64);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .alp-pd-dot {
-    margin: 0 6px;
-    opacity: 0.6;
+  .alp-pd-sep {
+    margin: 0 8px;
+    opacity: 0.55;
   }
 
-  .alp-pd-right {
-    height: 100%;
+  .alp-pd-lyric-wrap {
+    flex: 1;
     min-height: 0;
     display: flex;
-    flex-direction: column;
     overflow: hidden;
 
     :global(.right) {
@@ -528,18 +628,18 @@
     }
 
     :global(.lyric) {
-      mask-image: linear-gradient(180deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
     }
 
     :global(.lrc-content) {
-      color: rgba(255, 255, 255, 0.44);
+      color: rgba(255, 255, 255, 0.46);
     }
 
     :global(.lrc-content .active),
     :global(.lrc-content .active span) {
       color: #ffffff !important;
-      text-shadow: 0 2px 18px rgba(250, 45, 72, 0.45);
+      text-shadow: 0 2px 18px color-mix(in srgb, var(--alp-accent) 45%, transparent);
     }
   }
 
@@ -553,7 +653,7 @@
   .alp-pd-footer-glass {
     max-width: 980px;
     margin: 0 auto;
-    border-radius: 18px;
+    border-radius: 16px;
     background: rgba(24, 24, 28, 0.56);
     backdrop-filter: blur(28px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.14);

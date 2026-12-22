@@ -78,8 +78,8 @@
       transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
     }
 
     &:hover {

@@ -12,9 +12,19 @@
   let picstyle = $derived(`height:${Math.round(listItemHeight.val * 0.78)}px; width:${Math.round(listItemHeight.val * 0.78)}px;`)
   let vlist = $state<ComponentExports<typeof VirtualizedList<AnyListen.Player.PlayMusicInfo>> | null>(null)
 
+  const currentIndex = $derived.by(() => {
+    if ($playInfo.index >= 0 && $playInfo.index < $playList.length) return $playInfo.index
+    const curId = playerState.playMusicInfo?.itemId
+    if (!curId) return -1
+    return $playList.findIndex((item) => item.itemId === curId)
+  })
+
   const scrollToCurrent = () => {
-    const idx = $playInfo.index
-    if (idx >= 0) vlist?.scrollToIndex(idx, -100, true)
+    const idx = currentIndex
+    if (idx < 0 || !vlist) return
+    const el = vlist.getListEl()
+    const centerOffset = el ? -Math.max(80, Math.round((el.clientHeight - listItemHeight.val) / 2)) : -100
+    vlist.scrollToIndex(idx, centerOffset, true)
   }
 </script>
 
@@ -24,7 +34,7 @@
       <h3 class="alp-queue-title">播放队列</h3>
       <span class="alp-queue-count">{$playList.length} 首</span>
     </div>
-    {#if $playList.length > 0 && $playInfo.index >= 0}
+    {#if $playList.length > 0 && currentIndex >= 0}
       <button type="button" class="alp-queue-locate" onclick={scrollToCurrent} aria-label="定位到当前播放歌曲">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="7" />
@@ -41,8 +51,8 @@
       <VirtualizedList
         bind:this={vlist}
         list={$playList}
-        initialscrollindex={playerState.playInfo.index}
-        initialscrollindexoffset={-100}
+        initialscrollindex={currentIndex >= 0 ? currentIndex : undefined}
+        initialscrollindexoffset={-120}
         keyname="itemId"
         containerclass="list"
         itemheight={listItemHeight.val}
@@ -54,7 +64,7 @@
             info={item}
             {picstyle}
             {index}
-            playing={$playInfo.index == index}
+            playing={currentIndex == index}
             onclick={(isKey) => {
               musicClick(index)
               if (isKey) musicClick(index)
@@ -71,10 +81,10 @@
 <style lang="less">
   .alp-queue {
     display: flex;
-    flex: auto;
+    flex: 1;
     flex-direction: column;
+    height: 100%;
     min-height: 0;
-    max-height: 100%;
     overflow: hidden;
   }
 
@@ -83,7 +93,7 @@
     flex: none;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px 10px;
+    padding: 4px 10px 10px;
     border-bottom: 1px solid var(--alp-border-subtle);
   }
 
@@ -106,7 +116,7 @@
     font-weight: 550;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
-    border-radius: 99px;
+    border-radius: 6px;
     background: var(--alp-surface-subtle);
     color: var(--alp-text-secondary);
   }
@@ -115,19 +125,20 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 26px;
-    padding: 0 9px;
+    height: 27px;
+    padding: 0 10px;
     border: 1px solid var(--alp-border-card);
     border-radius: 7px;
     background: var(--alp-surface-card);
     color: var(--alp-text-secondary);
     font-family: inherit;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
     cursor: pointer;
     transition:
       background-color 120ms ease,
-      color 120ms ease;
+      color 120ms ease,
+      border-color 120ms ease;
 
     svg {
       width: 13px;
@@ -135,15 +146,25 @@
     }
 
     &:hover {
-      background: var(--alp-sidebar-hover);
-      color: var(--alp-text-primary);
+      background: var(--alp-accent-soft);
+      border-color: color-mix(in srgb, var(--alp-accent) 30%, transparent);
+      color: var(--alp-accent);
     }
   }
 
   .alp-queue-body {
+    position: relative;
+    display: flex;
     flex: 1;
+    flex-direction: column;
     min-height: 0;
-    padding: 6px 4px 2px;
+    padding: 6px 2px 2px;
     overflow: hidden;
+
+    :global(.list) {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+    }
   }
 </style>

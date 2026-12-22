@@ -2,11 +2,13 @@
   import { onMount } from 'svelte'
   import Image from '@/components/base/Image.svelte'
   import MusicHeartBtn from '@/components/common/MusicHeartBtn.svelte'
+  import TrackCover from '@custom/components/ui/TrackCover.svelte'
   import {
     LIST_IDS,
     computeTasteRecommendations,
     fetchUnlovedRecommendations,
     getAllList,
+    getCachedFreshDiscover,
     getListMusics,
     getMonthlyPulse,
     lyricLine,
@@ -19,6 +21,7 @@
     setShowPlayDetail,
     subscribeStats,
     togglePlay,
+    useOnlineResourceAvailable,
     userListsAll,
     type DiscoverOrigin,
     type LibraryTrackRef,
@@ -28,22 +31,32 @@
 
   type HomeRecTab = 'fresh' | 'discover' | 'favorites'
 
+  const initialCached = getCachedFreshDiscover()
   let loading = $state(true)
-  let loadingFresh = $state(false)
+  let loadingFresh = $state(!initialCached)
   let recentTracks = $state.raw<AnyListen.Music.MusicInfo[]>([])
   let lovedTracks = $state.raw<AnyListen.Music.MusicInfo[]>([])
   let allLibraryTracks = $state.raw<LibraryTrackRef[]>([])
   let otherLibraryTracks = $state.raw<LibraryTrackRef[]>([])
   let listTrackMap = $state.raw<Map<string, AnyListen.Music.MusicInfo[]>>(new Map())
-  let freshItems = $state.raw<OnlineDiscoverItem[]>([])
-  let freshOrigin = $state<DiscoverOrigin>('fallback-loved')
-  let recSeed = $state(1)
+  let freshItems = $state.raw<OnlineDiscoverItem[]>(initialCached?.result.items ?? [])
+  let freshOrigin = $state<DiscoverOrigin>(initialCached?.result.origin ?? 'fallback-loved')
+  let recSeed = $state(initialCached?.seed ?? 1)
   let recMode = $state<HomeRecTab>('fresh')
   let pulse = $state<MonthlyPulseSummary>(getMonthlyPulse())
+  const onlineAvailable = useOnlineResourceAvailable()
+
+  // 冷启动时在线扩展可能晚于首页挂载，就绪后自动重试一次在线发现新歌
+  $effect(() => {
+    if (onlineAvailable.val && !loading && !loadingFresh && freshOrigin === 'fallback-loved' && lovedTracks.length > 0) {
+      void loadFreshDiscover(recSeed, true)
+    }
+  })
 
   const recommendations = $derived.by<OnlineDiscoverItem[]>(() => {
     if (recMode === 'fresh') {
       if (freshItems.length > 0) return freshItems
+      if (loading || loadingFresh) return []
       return computeTasteRecommendations(allLibraryTracks, recSeed, 6, 'discover')
     }
     return computeTasteRecommendations(allLibraryTracks, recSeed, 6, recMode)
@@ -51,6 +64,9 @@
 
   const recSubtitle = $derived.by(() => {
     if (recMode === 'fresh') {
+      if (loading || (loadingFresh && freshItems.length === 0)) {
+        return '正在根据你的听歌喜好，从在线音源为你发现尚未收藏的新歌...'
+      }
       if (freshOrigin === 'online' && freshItems.length > 0) {
         return '根据你的听歌喜好，从在线音源为你发现尚未收藏的新歌（已自动排除「我喜欢的」）'
       }
@@ -144,13 +160,13 @@
       listTrackMap = map
       allLibraryTracks = refs
       otherLibraryTracks = otherRefs
-      void loadFreshDiscover(1)
+      void loadFreshDiscover(recSeed, false)
     } finally {
       loading = false
     }
   }
 
-  const loadFreshDiscover = async (seedVal: number) => {
+  const loadFreshDiscover = async (seedVal: number, forceRefresh = false) => {
     loadingFresh = true
     try {
       const res = await fetchUnlovedRecommendations({
@@ -159,6 +175,7 @@
         otherLibraryTracks,
         seed: seedVal,
         limit: 6,
+        forceRefresh,
       })
       freshItems = res.items
       freshOrigin = res.origin
@@ -205,7 +222,7 @@
   const shuffleRecommendations = () => {
     recSeed += 1
     if (recMode === 'fresh') {
-      void loadFreshDiscover(recSeed)
+      void loadFreshDiscover(recSeed, true)
     }
   }
 
@@ -368,11 +385,12 @@
               }}
             >
               <div class="alp-rec-cover">
-                {#if rec.music.meta?.picUrl}
-                  <Image decoding="async" loading="lazy" src={rec.music.meta.picUrl} />
-                {:else}
-                  <div class="alp-cover-fallback sm">♪</div>
-                {/if}
+                <TrackCover
+                  music={rec.music}
+                  listId={rec.listId}
+                  source={rec.isOnline ? 'search' : 'local'}
+                  size="sm"
+                />
                 <span class="alp-hover-play">▶</span>
               </div>
               <div class="alp-rec-body">
@@ -402,11 +420,12 @@
           {#each recentTracks as track, i (track.id)}
             <button type="button" class="alp-quick-card" onclick={() => playRecentAt(i)}>
               <div class="alp-quick-cover">
-                {#if track.meta?.picUrl}
-                  <Image decoding="async" loading="lazy" src={track.meta.picUrl} />
-                {:else}
-                  <div class="alp-cover-fallback xs">♪</div>
-                {/if}
+                <TrackCover
+                  music={track}
+                  listId={LIST_IDS.LAST_PLAYED}
+                  source={track.isLocal ? 'local' : 'search'}
+                  size="xs"
+                />
               </div>
               <div class="alp-quick-meta">
                 <div class="alp-quick-name">{track.name}</div>
@@ -459,7 +478,7 @@
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    padding: 24px 28px 36px;
+    padding: 24px 28px 112px;
     box-sizing: border-box;
     color: var(--alp-text-primary);
 
@@ -512,19 +531,26 @@
     gap: 24px;
     padding: 22px 24px;
     border-radius: 18px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--alp-accent) 9%, var(--alp-surface-card)),
-      color-mix(in srgb, var(--alp-accent) 3%, var(--alp-surface-card))
-    );
-    border: 1px solid var(--alp-border-card);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     box-shadow: var(--alp-shadow-card);
+  }
+
+  :global([data-alp-theme='dark']) .alp-stage-card {
+    background: rgba(34, 36, 42, 0.68);
+    border-color: rgba(255, 255, 255, 0.09);
   }
 
   .alp-stage-glow {
     position: absolute;
     inset: -40%;
-    background: radial-gradient(circle at 25% 50%, color-mix(in srgb, var(--alp-accent) 13%, transparent), transparent 60%);
+    background: radial-gradient(
+      circle at 22% 50%,
+      rgba(var(--alp-ambient-rgb, 128, 128, 128), 0.16),
+      transparent 60%
+    );
     pointer-events: none;
   }
 
@@ -604,13 +630,6 @@
     font-size: 36px;
     color: var(--alp-accent);
     background: linear-gradient(135deg, var(--alp-accent-soft), rgba(128, 128, 128, 0.14));
-
-    &.sm {
-      font-size: 24px;
-    }
-    &.xs {
-      font-size: 18px;
-    }
   }
 
   .alp-stage-info {
@@ -658,7 +677,7 @@
 
   .alp-btn-primary {
     padding: 8px 18px;
-    border-radius: 99px;
+    border-radius: 9px;
     border: none;
     background: var(--alp-accent);
     color: #fff;
@@ -675,7 +694,7 @@
 
   .alp-btn-ghost {
     padding: 8px 15px;
-    border-radius: 99px;
+    border-radius: 9px;
     border: 1px solid var(--alp-border-card);
     background: var(--alp-surface-card);
     color: var(--alp-text-primary);
@@ -719,8 +738,8 @@
     font-family: inherit;
     font-size: 11px;
     font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 99px;
+    padding: 4px 10px;
+    border-radius: 7px;
     color: var(--alp-accent);
     background: var(--alp-accent-soft);
     cursor: pointer;

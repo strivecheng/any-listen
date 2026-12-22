@@ -166,11 +166,11 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
-    padding: 0 13px;
-    border-radius: 99px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -179,8 +179,8 @@
       opacity 120ms ease;
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: 17px;
+      height: 17px;
       flex: none;
     }
 

@@ -140,7 +140,7 @@
     margin-top: 2px;
     padding: 4px 10px;
     border: none;
-    border-radius: 99px;
+    border-radius: 7px;
     background: var(--alp-accent-soft);
     color: var(--alp-accent);
     font-family: inherit;

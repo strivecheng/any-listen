@@ -48,8 +48,8 @@
       color 120ms ease;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
     }
 
     &:hover {
@@ -60,10 +60,12 @@
 
   .container {
     display: flex;
+    flex: 1;
     flex-flow: column nowrap;
-    gap: 10px;
     width: 500px;
+    height: 100%;
     min-height: 300px;
     max-height: 100%;
+    overflow: hidden;
   }
 </style>
